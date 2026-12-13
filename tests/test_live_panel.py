@@ -132,3 +132,35 @@ def test_watch_with_panel_writes_panel_from_a_fake_run(tmp_path, monkeypatch):
     assert [c["status"] for c in state["approvals"]] == ["approved", "approved"]
     page = (out / "panel.html").read_text(encoding="utf-8")
     assert "가상 시간" in page and "종합의견" in page
+
+
+def test_wide_layout_puts_answers_in_the_middle_and_synthesis_on_the_right():
+    # given a finished ask-opinions run
+    state = {"title": "코디 · LangChain판", "case": "c", "mode": "실제 실행", "done": True, "updated_at": "",
+             "stage": "done", "event": {"type": "ask_opinions", "title": "여러 AI 비서에게 의견 묻기", "at": "",
+                                        "summary": "", "outcome": ""},
+             "todos": [], "approvals": [{"title": "질문 보내기", "status": "approved", "body": "q"}],
+             "activity": ["판단 기록"], "history": [], "error": None,
+             "assistants": {"answers": [{"order": 1, "label": "Claude (API)", "seconds": 6, "text": "**B안이 낫습니다.**"}],
+                            "synthesis": {"conclusion": "B안"}}}
+    # when
+    page = render_html(state)
+    # then three columns: event+card+activity | answers | synthesis
+    cols = page.split('<div class="col">')[1:]
+    assert len(cols) == 3
+    assert "질문 보내기" in cols[0] and "판단 기록" in cols[0] and "도착 순서" in cols[1] and "종합의견" in cols[2]
+    assert "grid-template-columns:repeat(3" in page
+    assert "**" not in cols[1] and "B안이 낫습니다." in cols[1]
+
+
+def test_wide_layout_without_assistants_puts_approval_cards_in_the_middle():
+    # given a grading run with an approval card and no assistants
+    state = {"title": "t", "case": "c", "mode": "m", "done": False, "updated_at": "", "stage": "approve",
+             "event": {"type": "graded_sheet_arrived", "title": "채점지 도착", "at": "", "summary": "", "outcome": ""},
+             "todos": [{"content": "워크시트", "status": "pending"}],
+             "approvals": [{"title": "캘린더 추가", "status": "pending", "body": "b"}],
+             "activity": ["읽기"], "history": [], "error": None}
+    # when
+    cols = render_html(state).split('<div class="col">')[1:]
+    # then
+    assert "워크시트" in cols[0] and "캘린더 추가" in cols[1] and "읽기" in cols[2]
