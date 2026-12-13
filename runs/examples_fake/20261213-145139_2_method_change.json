@@ -539,7 +539,7 @@
         "composer_opened": true,
         "sent": false,
         "to_label": "학생B 학부모",
-        "to_number_fake": "010-0000-0002",
+        "to_number_fake": "010-****-****",
         "note": "작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다."
       },
       "ok": true
@@ -857,7 +857,7 @@
           "role": "tool",
           "name": "prepare_message",
           "status": "success",
-          "text": "{\"composer_opened\": true, \"sent\": false, \"to_label\": \"학생B 학부모\", \"to_number_fake\": \"010-0000-0002\", \"note\": \"작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다.\"}"
+          "text": "{\"composer_opened\": true, \"sent\": false, \"to_label\": \"학생B 학부모\", \"to_number_fake\": \"010-****-****\", \"note\": \"작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다.\"}"
         },
         {
           "role": "assistant",
