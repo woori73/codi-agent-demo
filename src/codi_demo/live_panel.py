@@ -312,7 +312,7 @@ def _timing_html(rows: list[dict[str, Any]], virtual: bool) -> str:
     unit = "가상 시간 (가짜 실행)" if virtual else "실제 휴대폰"
     return (f'<div class="tablewrap"><table><thead><tr><th>앱</th><th>횟수</th><th>1회차 보내기</th>'
             f'<th>최근 보내기</th><th>빨라짐</th></tr></thead><tbody>{body}</tbody></table></div>'
-            f'<p class="muted small">단위: 초, {_e(unit)} · 처음엔 화면을 읽어 입력칸·보내기 버튼을 찾고, '
+            f'<p class="muted small">단위: 초, {_e(unit)}, 질문 전송 시간(응답 대기 제외) · 처음엔 화면을 읽어 입력칸·보내기 버튼을 찾고, '
             f'다음부터는 익힌 위치로 바로 실행합니다.</p>')
 
 
@@ -487,5 +487,6 @@ th{color:var(--muted);font-weight:600}
 footer{text-align:center;margin-top:18px}
 @media (min-width:1200px){main{max-width:1880px;padding:16px 24px 24px}body{font-size:16px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-pre,table,.small,.activity li,.history li,h2,h3{font-size:14px}}
+pre,table,.small,.activity li,.history li,h2,h3{font-size:14px}
+th,td{padding:5px 4px}th{white-space:normal}.tablewrap{overflow-x:visible}}
 """
