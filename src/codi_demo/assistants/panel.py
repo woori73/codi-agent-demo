@@ -273,6 +273,17 @@ def annotate_langsmith(metadata: dict[str, Any]) -> bool:
         return False
 
 
+def compose_outgoing(question: str, options: dict[str, str], context: str) -> str:
+    """The text that actually goes to each assistant: the question, the context and every option,
+    exactly as shown on the approval card (otherwise assistants answer "A/B 내용이 없다")."""
+    parts = [question.strip()]
+    if context.strip():
+        parts.append(f"맥락: {context.strip()}")
+    for key, text in (options or {}).items():
+        parts.append(f"{key}안: {text}")
+    return "\n".join(parts)
+
+
 def _ask(runtime: PanelRuntime, panel_id: str, question: str, specs: list[AssistantSpec], options: dict[str, str],
          context: str, out_dir: Path) -> dict[str, Any]:
     backends = [runtime.make_backend(s) for s in specs]
@@ -284,7 +295,8 @@ def _ask(runtime: PanelRuntime, panel_id: str, question: str, specs: list[Assist
             observer("progress", {"panel_id": panel_id, "question": question, "answers": list(r.answers),
                                   "waiting": waiting, "status_line": r.status_line, "failed": list(r.failed),
                                   "timed_out": list(r.timed_out), "virtual_time": runtime.virtual_time})
-    res = run_panel(backends, question, runtime.clock, runtime.emit, runtime.poll_interval, runtime.status_at,
+    res = run_panel(backends, compose_outgoing(question, options, context), runtime.clock, runtime.emit,
+                    runtime.poll_interval, runtime.status_at,
                     runtime.cap, time_note=note, on_update=on_update)
     reply_detect = {b.id: b.timing.get("reply_detect") for b in backends}
     for d in res.dispatch:

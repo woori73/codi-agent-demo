@@ -541,3 +541,12 @@ def test_langsmith_annotation_is_a_no_op_without_tracing(monkeypatch):
     # given no tracing env / when / then
     monkeypatch.delenv("LANGSMITH_TRACING", raising=False)
     assert annotate_langsmith({"x": 1}) is False
+
+
+def test_compose_outgoing_includes_context_and_options():
+    # given a question with context and two options
+    from codi_demo.assistants.panel import compose_outgoing
+    # when the outgoing text is built
+    text = compose_outgoing("A안과 B안 중 어느 쪽?", {"A": "예시 복습", "B": "그래프 설명"}, "중3 수학")
+    # then every part the approval card shows is in it
+    assert text.splitlines() == ["A안과 B안 중 어느 쪽?", "맥락: 중3 수학", "A안: 예시 복습", "B안: 그래프 설명"]
