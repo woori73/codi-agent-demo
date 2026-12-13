@@ -43,7 +43,7 @@ English (optional): *An academy owner's AI chief of staff: it does the legwork, 
 | 0:55 | 승인 전엔 아무것도 안 보냄 |
 | 0:59 | 원장 승인 → 보내기 시작 |
 | 1:02 | 익힌 방법으로 바로 보냄 |
-| 1:05 | ChatGPT 8초 · Muse 4초 · Grok 3초 |
+| 1:05 | ChatGPT 7.5초 · Muse 3.8초 · Grok 3.4초 |
 | 1:10 | 답은 도착한 순서대로 |
 | 1:13 | 1. Claude 6초 |
 | 1:16 | 2. ChatGPT 36초 |
@@ -92,9 +92,9 @@ English (optional): *A regrade removes the only evidence, so Codi withdraws its 
 | 시각 | 자막 |
 |---|---|
 | 2:30 | 두 번째엔 더 빨리 |
-| 2:33 | ChatGPT 12초 → 8초 |
-| 2:36 | Muse 13초 → 4초 |
-| 2:39 | Grok 10초 → 3초 |
+| 2:33 | ChatGPT 11.7초 → 7.5초 |
+| 2:36 | Muse 12.6초 → 3.8초 |
+| 2:39 | Grok 10.1초 → 3.4초 |
 | 2:42 | 답도 13초씩 먼저 도착 |
 | 2:45 | 모든 단계는 LangSmith에 |
 | 2:48 | 승인·도구·시간 전부 기록 |
