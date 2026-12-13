@@ -1,0 +1,42 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.",
+  "academy_label": "데모 학원 (가상)",
+  "timezone": "UTC+09:00",
+  "students": [
+    {
+      "label": "학생A",
+      "grade": "고1",
+      "subject": "영어",
+      "parent_label": "학생A 학부모",
+      "parent_phone": "010-0000-0001"
+    },
+    {
+      "label": "학생B",
+      "grade": "중3",
+      "subject": "수학",
+      "parent_label": "학생B 학부모",
+      "parent_phone": "010-0000-0002"
+    },
+    {
+      "label": "학생C",
+      "grade": "중3",
+      "subject": "수학",
+      "parent_label": "학생C 학부모",
+      "parent_phone": "010-0000-0003"
+    },
+    {
+      "label": "학생D",
+      "grade": "고1",
+      "subject": "영어",
+      "parent_label": "학생D 학부모",
+      "parent_phone": "010-0000-0004"
+    },
+    {
+      "label": "학생E",
+      "grade": "중3",
+      "subject": "수학",
+      "parent_label": "학생E 학부모",
+      "parent_phone": "010-0000-0005"
+    }
+  ]
+}

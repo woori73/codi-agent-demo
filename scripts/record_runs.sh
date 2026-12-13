@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Records the 6 demo cases.
+# Replays the demo scenarios (data/events/*.jsonl) and writes one run log per scenario.
 #   Real model + device (submission logs):  scripts/record_runs.sh
 #   Keyless trial (scripted fake model):    FAKE=1 scripts/record_runs.sh
 # Extra args are passed to every run, e.g. --allow-real-device.
-# Output: runs/ (real) or runs/examples_fake/ (FAKE=1). Override with RUNS_DIR=...
+# Output: runs/ (real) or runs/examples_fake/ (FAKE=1), plans in <runs dir>/out/<case>/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,21 +15,32 @@ else
   MODE=()
   RUNS_DIR="${RUNS_DIR:-runs}"
 fi
-
-run() { "$PY" -m codi_demo run ${MODE[@]+"${MODE[@]}"} --runs-dir "$RUNS_DIR" "$@" ${EXTRA[@]+"${EXTRA[@]}"}; }
 EXTRA=("$@")
 
-echo "== 1/6 approve: 2026-12-15 (test-prep lesson missed)"
-run --date 2026-12-15 --case 1_approve_testprep --auto-approve
-echo "== 2/6 approve: 2026-12-16 (one needed, one already made up)"
-run --date 2026-12-16 --case 2_approve_mixed --auto-approve
-echo "== 3/6 approve: 2026-12-18 (one needed, one free-study hour)"
-run --date 2026-12-18 --case 3_approve_mixed --auto-approve
-echo "== 4/6 reject: 2026-12-17"
-run --date 2026-12-17 --case 4_reject --auto-reject "학부모와 통화해서 가능한 시간을 먼저 확인한 뒤 일정 확정"
-echo "== 5/6 no make-up needed: 2026-12-19"
-run --date 2026-12-19 --case 5_no_makeup_needed --auto-approve
-echo "== 6/6 screen-read retry: 2026-12-18 (first read injected empty)"
-run --date 2026-12-18 --case 6_screen_read_retry --auto-approve --inject-empty-first-read
+run() {
+  local case="$1"; shift
+  "$PY" -m codi_demo watch ${MODE[@]+"${MODE[@]}"} --case "$case" --runs-dir "$RUNS_DIR" \
+    --out-dir "$RUNS_DIR/out/$case" --state "state/$case.json" "$@" ${EXTRA[@]+"${EXTRA[@]}"}
+}
+E=data/events
+
+echo "== 1/9 normal: concept gap -> plan + review session (approved)"
+run 1_normal --events $E/1_normal.jsonl --auto-approve
+echo "== 2/9 same concept wrong again after review -> explanation method changed + parent draft"
+run 2_method_change --events $E/2_method_change.jsonl --auto-approve
+echo "== 3/9 duplicate sheet -> silent"
+run 3_duplicate --events $E/3_duplicate.jsonl --auto-approve
+echo "== 4/9 regrade correction -> withdraw + remove calendar event (approved)"
+run 4_regrade_withdraw --events $E/4_regrade_withdraw.jsonl --auto-approve
+echo "== 5/9 human rejection -> hold reason, not re-proposed at 21:00"
+run 5_reject_hold --events $E/5_reject_hold.jsonl --auto-reject "시험 전 주말 일정이 이미 꽉 참. 다음 주 수업 시간에 직접 다룰 예정"
+echo "== 6/9 preference change (profile_alt) -> different style/day/contact"
+run 6_preference_change --events $E/6_preference_change.jsonl --profile data/profile_alt.json --auto-approve
+echo "== 7/9 exam moved earlier -> re-slot"
+run 7_exam_date_changed --events $E/7_exam_date_changed.jsonl --auto-approve
+echo "== 8/9 slip on a resolved concept -> silent"
+run 8_resolved_silent --events $E/8_resolved_silent.jsonl --auto-approve
+echo "== 9/9 screen-read retry (first read injected empty)"
+run 9_screen_read_retry --events $E/1_normal.jsonl --auto-approve --inject-empty-first-read
 
 echo "done: logs in $RUNS_DIR"

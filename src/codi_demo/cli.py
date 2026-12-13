@@ -1,4 +1,4 @@
-"""Command line: python -m codi_demo run --date 2026-12-18 [options]."""
+"""Command line: python -m codi_demo watch --events data/events/1_normal.jsonl [options]."""
 
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from .approval import AutoApprover, AutoRejecter, InteractiveApprover
-from .data import DEFAULT_DATA_PATH, Dataset
+from .data import DEFAULT_DATA_DIR, Workspace
 from .phone import AdbPhoneDriver, FakePhoneDriver, FlakyScreenDriver, PhoneDriver
+from .phone.fake import DEFAULT_DEMO_ACCOUNT, OWNER_ACCOUNT
 
 
 def load_dotenv(path: str | Path = ".env", environ: dict[str, str] | None = None) -> int:
@@ -34,11 +35,16 @@ def load_dotenv(path: str | Path = ".env", environ: dict[str, str] | None = None
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="codi_demo", description="Codi demo personal agent")
+    parser = argparse.ArgumentParser(prog="codi_demo", description="Codi demo learning-coach agent")
     sub = parser.add_subparsers(dest="command", required=True)
-    run = sub.add_parser("run", help="run the absence -> make-up class flow for one date")
-    run.add_argument("--date", required=True, help="attendance date, YYYY-MM-DD")
-    run.add_argument("--case", default=None, help="label used in the run log file name")
+    run = sub.add_parser("watch", help="replay input events (jsonl) through the agent")
+    run.add_argument("--events", required=True, help="event file, e.g. data/events/1_normal.jsonl")
+    run.add_argument("--case", default=None, help="label for the run log, state and out/ folder")
+    run.add_argument("--profile", default=None, help="user profile JSON (default: data/profile.json)")
+    run.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="fake data directory")
+    run.add_argument("--state", default=None, help="state store JSON (default: state/<case>.json)")
+    run.add_argument("--keep-state", action="store_true", help="continue from the existing state instead of a fresh one")
+    run.add_argument("--out-dir", default=None, help="where plans are written (default: out/<case>)")
     run.add_argument("--fake-model", action="store_true", help="scripted fake model, no API key (not an LLM)")
     run.add_argument("--fake-phone", action="store_true", help="in-memory phone, no device")
     group = run.add_mutually_exclusive_group()
@@ -49,15 +55,16 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--inject-empty-first-read", action="store_true",
                      help="fault injection: the first screen read returns nothing (retry demo)")
     run.add_argument("--model", default=None, help="Claude model id (default: CODI_MODEL or claude-sonnet-5-5)")
-    run.add_argument("--data", default=str(DEFAULT_DATA_PATH), help="attendance JSON")
     run.add_argument("--runs-dir", default="runs", help="where run logs are written")
     return parser
 
 
 def make_phone(args: argparse.Namespace) -> PhoneDriver:
     if args.fake_phone:
-        account = os.environ.get("CODI_DEMO_CALENDAR_ACCOUNT") or None
-        phone: PhoneDriver = FakePhoneDriver(**({"demo_account": account} if account else {}))
+        # Fake mode must work whatever .env says: if a demo account is configured for the real
+        # phone, the fake phone simply carries that account in its calendar list too.
+        account = os.environ.get("CODI_DEMO_CALENDAR_ACCOUNT") or DEFAULT_DEMO_ACCOUNT
+        phone: PhoneDriver = FakePhoneDriver(demo_account=account, accounts_on_phone=(OWNER_ACCOUNT, account))
     else:
         phone = AdbPhoneDriver(allow_real_device=args.allow_real_device)
     if args.inject_empty_first_read:
@@ -73,33 +80,39 @@ def make_approver(args: argparse.Namespace) -> Any:
     return InteractiveApprover()
 
 
-def cmd_run(args: argparse.Namespace) -> int:
-    from .agent import build_agent, make_model, run_agent  # heavy imports only when running
+def cmd_watch(args: argparse.Namespace) -> int:
+    from .agent import build_agent, langsmith_meta, load_events, make_model, replay  # heavy imports only when running
     from .fake_model import ScriptedDemoChatModel
+    from .state import StateStore
     from .tools import DemoContext
     from .trace import RunTrace
 
-    case = args.case or args.date
+    case = args.case or Path(args.events).stem
     approval_mode = ("auto-approve" if args.auto_approve else
                      "auto-reject" if args.auto_reject is not None else "interactive")
+    events = load_events(args.events)
+    workspace = Workspace.load(args.data_dir, args.profile)
+    state = StateStore(args.state or Path("state") / f"{case}.json")
+    if not args.keep_state:
+        state.reset()
     model = ScriptedDemoChatModel() if args.fake_model else make_model(args.model)
     phone = make_phone(args)
     model_name = "scripted-fake-model (NOT an LLM)" if args.fake_model else getattr(model, "model", "?")
-    trace = RunTrace(case, {"date": args.date, "data_file": Path(args.data).name})
+    trace = RunTrace(case, {"events_file": Path(args.events).as_posix(), "events": events,
+                            "profile_file": Path(args.profile).name if args.profile else "profile.json"})
     trace.meta.update({
         "model": model_name,
         "phone_backend": phone.name,
         "approval_mode": approval_mode,
         "fault_injection": "first_screen_read_empty" if args.inject_empty_first_read else None,
-        "langsmith_tracing": os.environ.get("LANGSMITH_TRACING", "").lower() == "true"
-        and bool(os.environ.get("LANGSMITH_API_KEY")),
+        **langsmith_meta(),
     })
-    ctx = DemoContext(Dataset.load(args.data), phone, trace)
+    ctx = DemoContext(workspace, phone, trace, state, Path(args.out_dir or Path("out") / case))
     agent = build_agent(model, ctx)
     exit_code = 0
     try:
-        outcome = run_agent(agent, args.date, make_approver(args), trace)
-        print("\n" + outcome.final_report)
+        replay(agent, ctx, events, make_approver(args))
+        print("\n" + trace.final_report)
     except KeyboardInterrupt:
         trace.error = "interrupted by user"
         exit_code = 130
@@ -108,13 +121,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"run failed: {trace.error}", file=sys.stderr)
         exit_code = 1
     path = trace.write(args.runs_dir)
-    print(f"\nrun log: {path}")
+    print(f"\nrun log: {path}\nplans: {ctx.out_dir}")
     return exit_code
 
 
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     args = build_parser().parse_args(argv)
-    if args.command == "run":
-        return cmd_run(args)
+    if args.command == "watch":
+        return cmd_watch(args)
     return 2

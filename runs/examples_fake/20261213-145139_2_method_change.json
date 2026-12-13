@@ -1,0 +1,928 @@
+{
+  "case": "2_method_change",
+  "started_at": "2026-12-13T14:51:39+09:00",
+  "finished_at": "2026-12-13T14:51:39+09:00",
+  "input": {
+    "events_file": "data/events/2_method_change.jsonl",
+    "events": [
+      {
+        "type": "graded_sheet_arrived",
+        "at": "2026-12-14T17:10",
+        "file": "data/sheets/B_2026-12-14_math.json"
+      }
+    ],
+    "profile_file": "profile.json"
+  },
+  "meta": {
+    "model": "scripted-fake-model (NOT an LLM)",
+    "phone_backend": "fake",
+    "approval_mode": "auto-approve",
+    "fault_injection": null,
+    "langsmith_tracing": false,
+    "langsmith_project": null
+  },
+  "summary": {
+    "triggers": [
+      {
+        "trigger": 1,
+        "event": {
+          "type": "graded_sheet_arrived",
+          "at": "2026-12-14T17:10",
+          "file": "data/sheets/B_2026-12-14_math.json"
+        },
+        "decisions": [
+          {
+            "student": "학생B",
+            "action": "propose",
+            "reason": "일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)",
+            "proposal_id": "P-1"
+          }
+        ],
+        "actions_done": [
+          {
+            "tool": "add_calendar_event",
+            "args": {
+              "proposal_id": "P-1",
+              "title": "복습: 학생B 일차함수 기울기",
+              "start": "2026-12-19T10:00",
+              "end": "2026-12-19T11:00",
+              "note": "방식: 그림 · 계획 문서 01_학생B_plan.md"
+            },
+            "status": "executed"
+          },
+          {
+            "tool": "prepare_message",
+            "args": {
+              "proposal_id": "P-1",
+              "to_label": "학생B 학부모",
+              "body": "[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다."
+            },
+            "status": "executed"
+          }
+        ],
+        "actions_held": [],
+        "outcome": "acted"
+      }
+    ],
+    "message_sent": false
+  },
+  "final_report": "### 이벤트 1: graded_sheet_arrived (2026-12-14T17:10)\n## 학생B 채점지: 개입함 (일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)) (스크립트 가짜 모델 실행)\n\n### 한 일\n- 복습 계획 저장: runs/examples_fake/out/2_method_change/01_학생B_plan.md\n- 캘린더에 복습 시간 추가 2026-12-19 10:00~11:00 (토) (화면: 캘린더 / 복습: 학생B 일차함수 기울기 / 방식: 그림 · 계획 문서 01_학생B_plan.md)\n- 학부모 안내 문자 작성 화면까지 준비 — 보내기는 누르지 않음 (화면: 새 메시지 / [데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다. / 보내기)\n\n### 보류한 일\n- 없음\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 선생님이 확인 후 직접 보내 주세요.",
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "trigger",
+      "trigger": 1,
+      "input_event": {
+        "type": "graded_sheet_arrived",
+        "at": "2026-12-14T17:10",
+        "file": "data/sheets/B_2026-12-14_math.json"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_graded_sheet",
+      "args": {
+        "file": "data/sheets/B_2026-12-14_math.json"
+      },
+      "result": {
+        "file": "data/sheets/B_2026-12-14_math.json",
+        "content_hash": "cdc44221e0995bf6",
+        "sheet_id": "B_2026-12-14_math",
+        "student": "학생B",
+        "subject": "수학",
+        "test": "단원 확인 테스트 4 (가상)",
+        "date": "2026-12-14",
+        "items": [
+          {
+            "no": 1,
+            "concept": "일차함수 기울기",
+            "correct": false,
+            "wrong_type": "개념 오해",
+            "note": "y증가량/x증가량 을 뒤집어 계산"
+          },
+          {
+            "no": 2,
+            "concept": "일차함수 기울기",
+            "correct": false,
+            "wrong_type": "개념 오해",
+            "note": "부호를 반대로 씀"
+          },
+          {
+            "no": 3,
+            "concept": "일차함수 기울기",
+            "correct": true
+          },
+          {
+            "no": 4,
+            "concept": "연립방정식 활용",
+            "correct": false,
+            "wrong_type": "계산 실수",
+            "note": "마지막 덧셈 실수"
+          },
+          {
+            "no": 5,
+            "concept": "연립방정식 활용",
+            "correct": true
+          },
+          {
+            "no": 6,
+            "concept": "인수분해 공식",
+            "correct": true
+          }
+        ],
+        "corrections": []
+      },
+      "ok": true
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_previous_state",
+      "args": {
+        "student": "학생B"
+      },
+      "result": {
+        "processed_sheets": [],
+        "proposals": [],
+        "messages_prepared": [],
+        "regrades": [],
+        "exam_overrides": {},
+        "recent_decisions": []
+      },
+      "ok": true
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_learning_history",
+      "args": {
+        "student": "학생B"
+      },
+      "result": {
+        "student": "학생B",
+        "grade": "중3",
+        "subject": "수학",
+        "parent_label": "학생B 학부모",
+        "concepts": {
+          "일차함수 기울기": {
+            "wrong_before": 4,
+            "resolved": true,
+            "tried_styles": [
+              {
+                "style": "예시",
+                "date": "2026-12-07",
+                "result": "복습 직후 확인 문제 통과"
+              }
+            ],
+            "last_wrong": "2026-12-05"
+          },
+          "연립방정식 활용": {
+            "wrong_before": 1,
+            "resolved": true,
+            "tried_styles": [],
+            "last_wrong": "2026-11-10"
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_calendar",
+      "args": {
+        "date_from": "2026-12-14",
+        "date_to": "2027-01-03"
+      },
+      "result": {
+        "source": "data/calendar.json (가상 데이터)",
+        "owner_busy": [
+          {
+            "start": "2026-12-16T18:00",
+            "end": "2026-12-16T21:00",
+            "title": "학부모 설명회 (가상)"
+          },
+          {
+            "start": "2026-12-17T18:30",
+            "end": "2026-12-17T21:00",
+            "title": "강사 회의 (가상)"
+          },
+          {
+            "start": "2026-12-18T17:00",
+            "end": "2026-12-18T22:00",
+            "title": "기말 직전 특강 (가상)"
+          },
+          {
+            "start": "2026-12-22T18:00",
+            "end": "2026-12-22T21:00",
+            "title": "정규 수업 (가상)"
+          }
+        ],
+        "session_slots": [
+          {
+            "start": "2026-12-15T19:00",
+            "end": "2026-12-15T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-16T19:00",
+            "end": "2026-12-16T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-17T19:00",
+            "end": "2026-12-17T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-18T18:00",
+            "end": "2026-12-18T19:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-19T10:00",
+            "end": "2026-12-19T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-20T10:00",
+            "end": "2026-12-20T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-21T19:00",
+            "end": "2026-12-21T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-22T19:00",
+            "end": "2026-12-22T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-23T19:00",
+            "end": "2026-12-23T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-26T10:00",
+            "end": "2026-12-26T11:00",
+            "room": "자습실 1"
+          }
+        ],
+        "codi_sessions": [],
+        "exams": [
+          {
+            "subject": "영어",
+            "date": "2026-12-28",
+            "label": "기말고사 영어 (가상 학교)"
+          },
+          {
+            "subject": "수학",
+            "date": "2026-12-23",
+            "label": "기말고사 수학 (가상 학교)"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "plan",
+      "trigger": 1,
+      "todos": [
+        {
+          "content": "오답 분석과 설명 방식 결정",
+          "status": "in_progress"
+        },
+        {
+          "content": "워크시트 초안 (worksheet-writer)",
+          "status": "pending"
+        },
+        {
+          "content": "복습 계획 문서 저장",
+          "status": "pending"
+        },
+        {
+          "content": "복습 시간 캘린더 제안 (승인)",
+          "status": "pending"
+        },
+        {
+          "content": "학부모 안내 문자 준비 (승인, 보내기 전 정지)",
+          "status": "pending"
+        },
+        {
+          "content": "보고",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_problem_bank",
+      "args": {
+        "concept": "일차함수 기울기"
+      },
+      "result": {
+        "concept": "일차함수 기울기",
+        "found": true,
+        "explanations": {
+          "예시": "y = 2x + 1 에서 x가 1 늘 때 y가 2 늘어나는 표 예시",
+          "그림": "좌표평면 위 두 점 사이에 계단(오른쪽으로 몇 칸, 위로 몇 칸)을 그려 기울기 = 세로/가로 를 눈으로 확인",
+          "단계별": "1) 두 점 고르기 2) y 증가량 3) x 증가량 4) 나누기 5) 부호 확인"
+        },
+        "problems": [
+          {
+            "id": "SL-1",
+            "text": "두 점 (1, 3), (3, 7)을 지나는 직선의 기울기",
+            "answer": "2"
+          },
+          {
+            "id": "SL-2",
+            "text": "두 점 (0, 5), (2, 1)을 지나는 직선의 기울기",
+            "answer": "-2"
+          },
+          {
+            "id": "SL-3",
+            "text": "기울기가 3이고 (0, -1)을 지나는 직선의 식",
+            "answer": "y = 3x - 1"
+          },
+          {
+            "id": "SL-4",
+            "text": "y = -x + 4 의 그래프에서 x가 2 증가하면 y는?",
+            "answer": "2 감소"
+          },
+          {
+            "id": "SL-5",
+            "text": "그래프 위 두 점 (−2, 1), (2, 3)으로 계단을 그려 기울기 구하기",
+            "answer": "1/2"
+          },
+          {
+            "id": "SL-6",
+            "text": "기울기가 0인 직선의 모양을 그리시오",
+            "answer": "x축과 평행"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "subagent",
+      "trigger": 1,
+      "subagent": "worksheet-writer",
+      "brief": "[worksheet-writer brief] {\"student\": \"학생B\", \"max_problems\": 10, \"evidence\": [\"B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)\", \"B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)\", \"B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)\"], \"concepts\": [{\"concept\": \"일차함수 기울기\", \"style\": \"그림\", \"why_style\": \"2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])\", \"wrong_items\": [1, 2]}]}",
+      "result": "### 개념 설명 — 일차함수 기울기 (그림)\n좌표평면 위 두 점 사이에 계단(오른쪽으로 몇 칸, 위로 몇 칸)을 그려 기울기 = 세로/가로 를 눈으로 확인\n_이 방식을 고른 이유: 2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])_\n\n### 문제\n1. [일차함수 기울기] 두 점 (1, 3), (3, 7)을 지나는 직선의 기울기\n2. [일차함수 기울기] 두 점 (0, 5), (2, 1)을 지나는 직선의 기울기\n3. [일차함수 기울기] 기울기가 3이고 (0, -1)을 지나는 직선의 식\n4. [일차함수 기울기] y = -x + 4 의 그래프에서 x가 2 증가하면 y는?\n5. [일차함수 기울기] 그래프 위 두 점 (−2, 1), (2, 3)으로 계단을 그려 기울기 구하기\n6. [일차함수 기울기] 기울기가 0인 직선의 모양을 그리시오\n\n### 정답\n1. 2\n2. -2\n3. y = 3x - 1\n4. 2 감소\n5. 1/2\n6. x축과 평행"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "write_review_plan",
+      "args": {
+        "student": "학생B",
+        "kind": "plan",
+        "chars": 1269
+      },
+      "result": {
+        "saved": true,
+        "path": "runs/examples_fake/out/2_method_change/01_학생B_plan.md"
+      },
+      "ok": true
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "decision",
+      "trigger": 1,
+      "student": "학생B",
+      "action": "propose",
+      "reason": "일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)",
+      "evidence": [
+        "B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)",
+        "B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)",
+        "B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)"
+      ],
+      "proposal_id": "P-1"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "record_decision",
+      "args": {
+        "student": "학생B",
+        "action": "propose",
+        "reason": "일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)",
+        "evidence": [
+          "B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)",
+          "B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)",
+          "B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)"
+        ],
+        "sheet_file": "data/sheets/B_2026-12-14_math.json",
+        "concepts": [
+          "일차함수 기울기"
+        ],
+        "problem_ids": [
+          1,
+          2
+        ],
+        "method": "일차함수 기울기=그림",
+        "plan_file": "runs/examples_fake/out/2_method_change/01_학생B_plan.md",
+        "proposal_id": ""
+      },
+      "result": {
+        "recorded": true,
+        "proposal_id": "P-1"
+      },
+      "ok": true
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "add_calendar_event",
+      "args": {
+        "proposal_id": "P-1",
+        "title": "복습: 학생B 일차함수 기울기",
+        "start": "2026-12-19T10:00",
+        "end": "2026-12-19T11:00",
+        "note": "방식: 그림 · 계획 문서 01_학생B_plan.md"
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "add_calendar_event",
+      "args": {
+        "proposal_id": "P-1",
+        "title": "복습: 학생B 일차함수 기울기",
+        "start": "2026-12-19T10:00",
+        "end": "2026-12-19T11:00",
+        "note": "방식: 그림 · 계획 문서 01_학생B_plan.md"
+      },
+      "result": {
+        "saved": true,
+        "calendar": "demo account",
+        "detail": "selected the demo calendar account; Save tapped",
+        "event_id": "E-1"
+      },
+      "ok": true
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_phone_screen",
+      "args": {},
+      "result": {
+        "visible_text": [
+          "캘린더",
+          "복습: 학생B 일차함수 기울기",
+          "방식: 그림 · 계획 문서 01_학생B_plan.md"
+        ],
+        "empty": false,
+        "redacted_items": 2
+      },
+      "ok": true
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "prepare_message",
+      "args": {
+        "proposal_id": "P-1",
+        "to_label": "학생B 학부모",
+        "body": "[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다."
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "prepare_message",
+      "args": {
+        "proposal_id": "P-1",
+        "to_label": "학생B 학부모",
+        "body": "[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다."
+      },
+      "result": {
+        "composer_opened": true,
+        "sent": false,
+        "to_label": "학생B 학부모",
+        "to_number_fake": "010-0000-0002",
+        "note": "작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다."
+      },
+      "ok": true
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_phone_screen",
+      "args": {},
+      "result": {
+        "visible_text": [
+          "새 메시지",
+          "[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다.",
+          "보내기"
+        ],
+        "empty": false,
+        "redacted_items": 1
+      },
+      "ok": true
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "plan",
+      "trigger": 1,
+      "todos": [
+        {
+          "content": "오답 분석과 설명 방식 결정",
+          "status": "completed"
+        },
+        {
+          "content": "워크시트 초안 (worksheet-writer)",
+          "status": "completed"
+        },
+        {
+          "content": "복습 계획 문서 저장",
+          "status": "completed"
+        },
+        {
+          "content": "복습 시간 캘린더 제안 (승인)",
+          "status": "completed"
+        },
+        {
+          "content": "학부모 안내 문자 준비 (승인, 보내기 전 정지)",
+          "status": "completed"
+        },
+        {
+          "content": "보고",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-13T14:51:39+09:00",
+      "type": "trigger_result",
+      "trigger": 1,
+      "outcome": "acted",
+      "report": "## 학생B 채점지: 개입함 (일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)) (스크립트 가짜 모델 실행)\n\n### 한 일\n- 복습 계획 저장: runs/examples_fake/out/2_method_change/01_학생B_plan.md\n- 캘린더에 복습 시간 추가 2026-12-19 10:00~11:00 (토) (화면: 캘린더 / 복습: 학생B 일차함수 기울기 / 방식: 그림 · 계획 문서 01_학생B_plan.md)\n- 학부모 안내 문자 작성 화면까지 준비 — 보내기는 누르지 않음 (화면: 새 메시지 / [데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다. / 보내기)\n\n### 보류한 일\n- 없음\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 선생님이 확인 후 직접 보내 주세요."
+    }
+  ],
+  "messages": [
+    {
+      "trigger": 1,
+      "messages": [
+        {
+          "role": "user",
+          "text": "<event>{\"type\": \"graded_sheet_arrived\", \"at\": \"2026-12-14T17:10\", \"file\": \"data/sheets/B_2026-12-14_math.json\"}</event>\n<profile>{\"_notice\": \"모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.\", \"user\": {\"role\": \"학원 강사 (가상)\", \"target\": \"담당 학생 학생A~학생E\", \"goal\": \"학교 시험 전에 학생마다 약한 개념을 바로잡는다\"}, \"preferences\": {\"student_styles\": {\"학생A\": [\"예시\", \"단계별\", \"그림\"], \"학생B\": [\"예시\", \"그림\", \"단계별\"], \"학생C\": [\"단계별\", \"예시\", \"그림\"], \"학생D\": [\"예시\", \"단계별\", \"그림\"], \"학생E\": [\"단계별\", \"예시\", \"그림\"]}, \"max_review_problems\": 10, \"session_minutes\": 60, \"no_session_days\": [\"일\"], \"contact_parents\": \"repeated_only\", \"contact_parents_note\": \"같은 개념을 복습 후에도 다시 틀리는 등 반복될 때만 학부모에게 연락\", \"notes\": \"실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터.\"}}</profile>\n지금 시각: 2026-12-14T17:10. 이 이벤트를 보고 개입할 이유가 있는지 판단하고, 있으면 다음 단계를 준비해 줘."
+        },
+        {
+          "role": "assistant",
+          "text": "새 채점지가 도착했습니다. 내용을 읽습니다.",
+          "tool_calls": [
+            {
+              "name": "read_graded_sheet",
+              "args": {
+                "file": "data/sheets/B_2026-12-14_math.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "read_graded_sheet",
+          "status": "success",
+          "text": "{\"file\": \"data/sheets/B_2026-12-14_math.json\", \"content_hash\": \"cdc44221e0995bf6\", \"sheet_id\": \"B_2026-12-14_math\", \"student\": \"학생B\", \"subject\": \"수학\", \"test\": \"단원 확인 테스트 4 (가상)\", \"date\": \"2026-12-14\", \"items\": [{\"no\": 1, \"concept\": \"일차함수 기울기\", \"correct\": false, \"wrong_type\": \"개념 오해\", \"note\": \"y증가량/x증가량 을 뒤집어 계산\"}, {\"no\": 2, \"concept\": \"일차함수 기울기\", \"correct\": false, \"wrong_type\": \"개념 오해\", \"note\": \"부호를 반대로 씀\"}, {\"no\": 3, \"concept\": \"일차함수 기울기\", \"correct\": true}, {\"no\": 4, \"concept\": \"연립방정식 활용\", \"correct\": false, \"wrong_type\": \"계산 실수\", \"note\": \"마지막 덧셈 실수\"}, {\"no\": 5, \"concept\": \"연립방정식 활용\", \"correct\": true}, {\"no\": 6, \"concept\": \"인수분해 공식\", \"correct\": true}], \"corrections\": []}"
+        },
+        {
+          "role": "assistant",
+          "text": "이미 처리한 채점지인지 이전 상태를 확인합니다.",
+          "tool_calls": [
+            {
+              "name": "get_previous_state",
+              "args": {
+                "student": "학생B"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_previous_state",
+          "status": "success",
+          "text": "{\"processed_sheets\": [], \"proposals\": [], \"messages_prepared\": [], \"regrades\": [], \"exam_overrides\": {}, \"recent_decisions\": []}"
+        },
+        {
+          "role": "assistant",
+          "text": "학생B의 학습 기록을 봅니다.",
+          "tool_calls": [
+            {
+              "name": "get_learning_history",
+              "args": {
+                "student": "학생B"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_learning_history",
+          "status": "success",
+          "text": "{\"student\": \"학생B\", \"grade\": \"중3\", \"subject\": \"수학\", \"parent_label\": \"학생B 학부모\", \"concepts\": {\"일차함수 기울기\": {\"wrong_before\": 4, \"resolved\": true, \"tried_styles\": [{\"style\": \"예시\", \"date\": \"2026-12-07\", \"result\": \"복습 직후 확인 문제 통과\"}], \"last_wrong\": \"2026-12-05\"}, \"연립방정식 활용\": {\"wrong_before\": 1, \"resolved\": true, \"tried_styles\": [], \"last_wrong\": \"2026-11-10\"}}}"
+        },
+        {
+          "role": "assistant",
+          "text": "시험 날짜와 비는 시간을 확인합니다.",
+          "tool_calls": [
+            {
+              "name": "read_calendar",
+              "args": {
+                "date_from": "2026-12-14",
+                "date_to": "2027-01-03"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "read_calendar",
+          "status": "success",
+          "text": "{\"source\": \"data/calendar.json (가상 데이터)\", \"owner_busy\": [{\"start\": \"2026-12-16T18:00\", \"end\": \"2026-12-16T21:00\", \"title\": \"학부모 설명회 (가상)\"}, {\"start\": \"2026-12-17T18:30\", \"end\": \"2026-12-17T21:00\", \"title\": \"강사 회의 (가상)\"}, {\"start\": \"2026-12-18T17:00\", \"end\": \"2026-12-18T22:00\", \"title\": \"기말 직전 특강 (가상)\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T21:00\", \"title\": \"정규 수업 (가상)\"}], \"session_slots\": [{\"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-16T19:00\", \"end\": \"2026-12-16T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-17T19:00\", \"end\": \"2026-12-17T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-18T18:00\", \"end\": \"2026-12-18T19:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-19T10:00\", \"end\": \"2026-12-19T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-21T19:00\", \"end\": \"2026-12-21T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-22T19:00\", \"end\": \"2026-12-22T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-23T19:00\", \"end\": \"2026-12-23T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-26T10:00\", \"end\": \"2026-12-26T11:00\", \"room\": \"자습실 1\"}], \"codi_sessions\": [], \"exams\": [{\"subject\": \"영어\", \"date\": \"2026-12-28\", \"label\": \"기말고사 영어 (가상 학교)\"}, {\"subject\": \"수학\", \"date\": \"2026-12-23\", \"label\": \"기말고사 수학 (가상 학교)\"}]}"
+        },
+        {
+          "role": "assistant",
+          "text": "개념 빈틈 1개를 찾았습니다. 계획을 적습니다.",
+          "tool_calls": [
+            {
+              "name": "write_todos",
+              "args": {
+                "todos": [
+                  {
+                    "content": "오답 분석과 설명 방식 결정",
+                    "status": "in_progress"
+                  },
+                  {
+                    "content": "워크시트 초안 (worksheet-writer)",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "복습 계획 문서 저장",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "복습 시간 캘린더 제안 (승인)",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "학부모 안내 문자 준비 (승인, 보내기 전 정지)",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "보고",
+                    "status": "pending"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "write_todos",
+          "status": "success",
+          "text": "Updated todo list to [{'content': '오답 분석과 설명 방식 결정', 'status': 'in_progress'}, {'content': '워크시트 초안 (worksheet-writer)', 'status': 'pending'}, {'content': '복습 계획 문서 저장', 'status': 'pending'}, {'content': '복습 시간 캘린더 제안 (승인)', 'status': 'pending'}, {'content': '학부모 안내 문자 준비 (승인, 보내기 전 정지)', 'status': 'pending'}, {'content': '보고', 'status': 'pending'}]"
+        },
+        {
+          "role": "assistant",
+          "text": "워크시트 초안을 worksheet-writer 하위 에이전트에게 맡깁니다.",
+          "tool_calls": [
+            {
+              "name": "task",
+              "args": {
+                "description": "[worksheet-writer brief] {\"student\": \"학생B\", \"max_problems\": 10, \"evidence\": [\"B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)\", \"B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)\", \"B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)\"], \"concepts\": [{\"concept\": \"일차함수 기울기\", \"style\": \"그림\", \"why_style\": \"2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])\", \"wrong_items\": [1, 2]}]}",
+                "subagent_type": "worksheet-writer"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "task",
+          "status": "success",
+          "text": "### 개념 설명 — 일차함수 기울기 (그림)\n좌표평면 위 두 점 사이에 계단(오른쪽으로 몇 칸, 위로 몇 칸)을 그려 기울기 = 세로/가로 를 눈으로 확인\n_이 방식을 고른 이유: 2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])_\n\n### 문제\n1. [일차함수 기울기] 두 점 (1, 3), (3, 7)을 지나는 직선의 기울기\n2. [일차함수 기울기] 두 점 (0, 5), (2, 1)을 지나는 직선의 기울기\n3. [일차함수 기울기] 기울기가 3이고 (0, -1)을 지나는 직선의 식\n4. [일차함수 기울기] y = -x + 4 의 그래프에서 x가 2 증가하면 y는?\n5. [일차함수 기울기] 그래프 위 두 점 (−2, 1), (2, 3)으로 계단을 그려 기울기 구하기\n6. [일차함수 기울기] 기울기가 0인 직선의 모양을 그리시오\n\n### 정답\n1. 2\n2. -2\n3. y = 3x - 1\n4. 2 감소\n5. 1/2\n6. x축과 평행"
+        },
+        {
+          "role": "assistant",
+          "text": "선생님이 바로 쓸 복습 계획을 저장합니다.",
+          "tool_calls": [
+            {
+              "name": "write_review_plan",
+              "args": {
+                "student": "학생B",
+                "kind": "plan",
+                "markdown": "# 학생B 복습 계획 (수학, 단원 확인 테스트 4 (가상))\n\n- 목표: 학교 시험 전에 학생마다 약한 개념을 바로잡는다\n- 시험: 기말고사 수학 (가상 학교) 2026-12-23 (D-9)\n- 제안 시간: 2026-12-19 10:00~11:00 (토) · 승인 대기\n\n## 판단 요약\n- **일차함수 기울기** [1, 2]번 — 개념 빈틈 (복습 후 반복) · 설명 방식: **그림** — 2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])\n- 연립방정식 활용 [4]번 — 단순 실수, 수업 없이 메모만\n\n## 복습 워크시트 (초안)\n### 개념 설명 — 일차함수 기울기 (그림)\n좌표평면 위 두 점 사이에 계단(오른쪽으로 몇 칸, 위로 몇 칸)을 그려 기울기 = 세로/가로 를 눈으로 확인\n_이 방식을 고른 이유: 2026-12-07에 '예시' 방식으로 복습(복습 직후 확인 문제 통과)했지만 다시 개념 오해로 틀림 → 같은 방식을 반복하지 않고 아직 써 보지 않은 '그림' 방식으로 바꿈 (학생 선호 순서 ['예시', '그림', '단계별'])_\n\n### 문제\n1. [일차함수 기울기] 두 점 (1, 3), (3, 7)을 지나는 직선의 기울기\n2. [일차함수 기울기] 두 점 (0, 5), (2, 1)을 지나는 직선의 기울기\n3. [일차함수 기울기] 기울기가 3이고 (0, -1)을 지나는 직선의 식\n4. [일차함수 기울기] y = -x + 4 의 그래프에서 x가 2 증가하면 y는?\n5. [일차함수 기울기] 그래프 위 두 점 (−2, 1), (2, 3)으로 계단을 그려 기울기 구하기\n6. [일차함수 기울기] 기울기가 0인 직선의 모양을 그리시오\n\n### 정답\n1. 2\n2. -2\n3. y = 3x - 1\n4. 2 감소\n5. 1/2\n6. x축과 평행\n\n## 근거\n채점지:\n- B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)\n- B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)\n- B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)\n학습 기록:\n- 일차함수 기울기: 이전 오답 4회, 시도한 방식 ['예시→복습 직후 확인 문제 통과'], 해결=True\n- 연립방정식 활용: 이전 오답 1회, 시도한 방식 [], 해결=True"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "write_review_plan",
+          "status": "success",
+          "text": "{\"saved\": true, \"path\": \"runs/examples_fake/out/2_method_change/01_학생B_plan.md\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "판단을 기록합니다: 일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)",
+          "tool_calls": [
+            {
+              "name": "record_decision",
+              "args": {
+                "student": "학생B",
+                "action": "propose",
+                "reason": "일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)",
+                "evidence": [
+                  "B_2026-12-14_math.json 1번 일차함수 기울기: 개념 오해 (y증가량/x증가량 을 뒤집어 계산)",
+                  "B_2026-12-14_math.json 2번 일차함수 기울기: 개념 오해 (부호를 반대로 씀)",
+                  "B_2026-12-14_math.json 4번 연립방정식 활용: 계산 실수 (마지막 덧셈 실수)"
+                ],
+                "sheet_file": "data/sheets/B_2026-12-14_math.json",
+                "concepts": [
+                  "일차함수 기울기"
+                ],
+                "problem_ids": [
+                  1,
+                  2
+                ],
+                "method": "일차함수 기울기=그림",
+                "plan_file": "runs/examples_fake/out/2_method_change/01_학생B_plan.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "record_decision",
+          "status": "success",
+          "text": "{\"recorded\": true, \"proposal_id\": \"P-1\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "2026-12-19 10:00~11:00 (토)에 복습 시간을 넣겠습니다. 선생님 승인을 요청합니다.",
+          "tool_calls": [
+            {
+              "name": "add_calendar_event",
+              "args": {
+                "proposal_id": "P-1",
+                "title": "복습: 학생B 일차함수 기울기",
+                "start": "2026-12-19T10:00",
+                "end": "2026-12-19T11:00",
+                "note": "방식: 그림 · 계획 문서 01_학생B_plan.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "add_calendar_event",
+          "status": "success",
+          "text": "{\"saved\": true, \"calendar\": \"demo account\", \"detail\": \"selected the demo calendar account; Save tapped\", \"event_id\": \"E-1\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "캘린더 저장 결과를 화면에서 확인합니다.",
+          "tool_calls": [
+            {
+              "name": "read_phone_screen",
+              "args": {}
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "read_phone_screen",
+          "status": "success",
+          "text": "{\"visible_text\": [\"캘린더\", \"복습: 학생B 일차함수 기울기\", \"방식: 그림 · 계획 문서 01_학생B_plan.md\"], \"empty\": false, \"redacted_items\": 2}"
+        },
+        {
+          "role": "assistant",
+          "text": "프로필 연락 기준에 맞아 학부모 안내 문자를 준비합니다 (보내기 직전까지만).",
+          "tool_calls": [
+            {
+              "name": "prepare_message",
+              "args": {
+                "proposal_id": "P-1",
+                "to_label": "학생B 학부모",
+                "body": "[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "prepare_message",
+          "status": "success",
+          "text": "{\"composer_opened\": true, \"sent\": false, \"to_label\": \"학생B 학부모\", \"to_number_fake\": \"010-0000-0002\", \"note\": \"작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다.\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "문자 작성 화면 결과를 화면에서 확인합니다.",
+          "tool_calls": [
+            {
+              "name": "read_phone_screen",
+              "args": {}
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "read_phone_screen",
+          "status": "success",
+          "text": "{\"visible_text\": [\"새 메시지\", \"[데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다.\", \"보내기\"], \"empty\": false, \"redacted_items\": 1}"
+        },
+        {
+          "role": "assistant",
+          "text": "계획 항목을 정리합니다.",
+          "tool_calls": [
+            {
+              "name": "write_todos",
+              "args": {
+                "todos": [
+                  {
+                    "content": "오답 분석과 설명 방식 결정",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "워크시트 초안 (worksheet-writer)",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "복습 계획 문서 저장",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "복습 시간 캘린더 제안 (승인)",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "학부모 안내 문자 준비 (승인, 보내기 전 정지)",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "보고",
+                    "status": "completed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "write_todos",
+          "status": "success",
+          "text": "Updated todo list to [{'content': '오답 분석과 설명 방식 결정', 'status': 'completed'}, {'content': '워크시트 초안 (worksheet-writer)', 'status': 'completed'}, {'content': '복습 계획 문서 저장', 'status': 'completed'}, {'content': '복습 시간 캘린더 제안 (승인)', 'status': 'completed'}, {'content': '학부모 안내 문자 준비 (승인, 보내기 전 정지)', 'status': 'completed'}, {'content': '보고', 'status': 'completed'}]"
+        },
+        {
+          "role": "assistant",
+          "text": "## 학생B 채점지: 개입함 (일차함수 기울기 개념 빈틈(복습 후 반복 → 방식 변경)) (스크립트 가짜 모델 실행)\n\n### 한 일\n- 복습 계획 저장: runs/examples_fake/out/2_method_change/01_학생B_plan.md\n- 캘린더에 복습 시간 추가 2026-12-19 10:00~11:00 (토) (화면: 캘린더 / 복습: 학생B 일차함수 기울기 / 방식: 그림 · 계획 문서 01_학생B_plan.md)\n- 학부모 안내 문자 작성 화면까지 준비 — 보내기는 누르지 않음 (화면: 새 메시지 / [데모 학원] 학생B 학부모님, 안녕하세요. 학생B가 '일차함수 기울기'을(를) 지난 복습 뒤에도 다시 어려워해서 설명 방식을 '그림'(으)로 바꿔 2026-12-19 10:00~11:00 (토)에 복습 시간을 잡았습니다. 시험(2026-12-23) 전까지 함께 챙기겠습니다. / 보내기)\n\n### 보류한 일\n- 없음\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 선생님이 확인 후 직접 보내 주세요."
+        }
+      ]
+    }
+  ]
+}

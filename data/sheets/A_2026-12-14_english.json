@@ -1,0 +1,57 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.",
+  "sheet_id": "A_2026-12-14_english",
+  "student": "학생A",
+  "subject": "영어",
+  "test": "단원 확인 테스트 5 (가상)",
+  "date": "2026-12-14",
+  "graded_by": "강사 T1 (가상)",
+  "items": [
+    {
+      "no": 1,
+      "concept": "현재완료 vs 과거시제",
+      "correct": true
+    },
+    {
+      "no": 2,
+      "concept": "현재완료 vs 과거시제",
+      "correct": false,
+      "wrong_type": "표기 실수",
+      "note": "has 를 빠뜨림 (다른 문항은 맞음)"
+    },
+    {
+      "no": 3,
+      "concept": "관계대명사 what",
+      "correct": true
+    },
+    {
+      "no": 4,
+      "concept": "관계대명사 what",
+      "correct": false,
+      "wrong_type": "개념 오해",
+      "note": "선행사가 있는데 what 을 씀"
+    },
+    {
+      "no": 5,
+      "concept": "관계대명사 what",
+      "correct": false,
+      "wrong_type": "개념 오해",
+      "note": "what 자리에 that 을 씀"
+    },
+    {
+      "no": 6,
+      "concept": "수동태",
+      "correct": true
+    },
+    {
+      "no": 7,
+      "concept": "수동태",
+      "correct": true
+    },
+    {
+      "no": 8,
+      "concept": "관계대명사 what",
+      "correct": true
+    }
+  ]
+}

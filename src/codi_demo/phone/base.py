@@ -147,6 +147,11 @@ class PhoneDriver(ABC):
     @abstractmethod
     def read_screen(self) -> list[str]: ...
 
+    def remove_calendar_event(self, title: str, begin: datetime) -> dict[str, Any]:
+        """Deleting is left to the human on real devices: by default nothing is touched."""
+        return {"removed": False, "stopped": True,
+                "detail": "this backend does not automate deletion; please delete the event in the Calendar app"}
+
 
 class FlakyScreenDriver(PhoneDriver):
     """Fault injection wrapper: the first `empty_reads` screen reads return nothing.
@@ -171,6 +176,9 @@ class FlakyScreenDriver(PhoneDriver):
 
     def prepare_sms(self, number, body):
         return self.inner.prepare_sms(number, body)
+
+    def remove_calendar_event(self, title, begin):
+        return self.inner.remove_calendar_event(title, begin)
 
     def read_screen(self) -> list[str]:
         if self.empty_reads_left > 0:

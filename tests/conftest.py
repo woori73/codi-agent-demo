@@ -5,14 +5,14 @@ from xml.sax.saxutils import quoteattr
 
 import pytest
 
-from codi_demo.data import Dataset
+from codi_demo.data import Workspace
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "sample_attendance.json"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 @pytest.fixture
-def dataset() -> Dataset:
-    return Dataset.load(DATA)
+def workspace() -> Workspace:
+    return Workspace.load(DATA_DIR)
 
 
 def ui_xml(*nodes: dict) -> str:

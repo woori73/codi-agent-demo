@@ -86,6 +86,14 @@ class FakePhoneDriver(PhoneDriver):
         self.tap(save)
         return {"saved": True, "calendar": "demo account", "detail": f"{detail}; Save tapped"}
 
+    def remove_calendar_event(self, title: str, begin: datetime) -> dict[str, Any]:
+        for ev in self.calendar:
+            if ev["title"] == title and ev["begin"] == begin:
+                self.calendar.remove(ev)
+                self.screen = [UiNode(text="캘린더"), UiNode(text=f"일정 삭제됨: {title}")]
+                return {"removed": True, "detail": "event removed from the fake calendar"}
+        return {"removed": False, "stopped": True, "detail": "event not found on the fake calendar"}
+
     def prepare_sms(self, number: str, body: str) -> dict[str, Any]:
         number = require_fake_number(number)
         self.drafts.append({"number": number, "body": body})

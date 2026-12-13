@@ -1,0 +1,78 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.",
+  "students": {
+    "학생A": {
+      "concepts": {
+        "현재완료 vs 과거시제": {
+          "wrong_before": 3,
+          "resolved": true,
+          "tried_styles": [
+            {
+              "style": "예시",
+              "date": "2026-11-20",
+              "result": "확인 문제 3/3 해결"
+            }
+          ],
+          "last_wrong": "2026-11-18"
+        }
+      }
+    },
+    "학생B": {
+      "concepts": {
+        "일차함수 기울기": {
+          "wrong_before": 4,
+          "resolved": true,
+          "tried_styles": [
+            {
+              "style": "예시",
+              "date": "2026-12-07",
+              "result": "복습 직후 확인 문제 통과"
+            }
+          ],
+          "last_wrong": "2026-12-05"
+        },
+        "연립방정식 활용": {
+          "wrong_before": 1,
+          "resolved": true,
+          "tried_styles": [],
+          "last_wrong": "2026-11-10"
+        }
+      }
+    },
+    "학생C": {
+      "concepts": {}
+    },
+    "학생D": {
+      "concepts": {
+        "to부정사 용법": {
+          "wrong_before": 1,
+          "resolved": true,
+          "tried_styles": [
+            {
+              "style": "예시",
+              "date": "2026-11-28",
+              "result": "해결"
+            }
+          ],
+          "last_wrong": "2026-11-25"
+        }
+      }
+    },
+    "학생E": {
+      "concepts": {
+        "연립방정식": {
+          "wrong_before": 2,
+          "resolved": true,
+          "tried_styles": [
+            {
+              "style": "단계별",
+              "date": "2026-11-30",
+              "result": "확인 문제 3/3 해결"
+            }
+          ],
+          "last_wrong": "2026-11-27"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.",
+  "user": {
+    "role": "학원 강사 (가상)",
+    "target": "담당 학생 학생A~학생E",
+    "goal": "학교 시험 전에 학생마다 약한 개념을 바로잡는다"
+  },
+  "preferences": {
+    "student_styles": {
+      "학생A": [
+        "예시",
+        "단계별",
+        "그림"
+      ],
+      "학생B": [
+        "예시",
+        "그림",
+        "단계별"
+      ],
+      "학생C": [
+        "단계별",
+        "예시",
+        "그림"
+      ],
+      "학생D": [
+        "예시",
+        "단계별",
+        "그림"
+      ],
+      "학생E": [
+        "단계별",
+        "예시",
+        "그림"
+      ]
+    },
+    "max_review_problems": 10,
+    "session_minutes": 60,
+    "no_session_days": [
+      "일"
+    ],
+    "contact_parents": "repeated_only",
+    "contact_parents_note": "같은 개념을 복습 후에도 다시 틀리는 등 반복될 때만 학부모에게 연락",
+    "notes": "실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터."
+  }
+}

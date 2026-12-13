@@ -48,7 +48,12 @@ def serialize_message(msg: BaseMessage) -> dict[str, Any]:
     return {"role": msg.type, "text": message_text(msg.content)}
 
 
+PHONE_WRITES = ("add_calendar_event", "remove_calendar_event", "prepare_message")
+
+
 class RunTrace:
+    """One run log per replayed scenario. Every entry carries the trigger (input event) it belongs to."""
+
     def __init__(self, case: str, inputs: dict[str, Any], clock: Callable[[], datetime] = _now) -> None:
         self.clock = clock
         self.case = re.sub(r"[^A-Za-z0-9_.-]+", "-", case).strip("-") or "run"
@@ -59,11 +64,24 @@ class RunTrace:
         self.messages: list[dict[str, Any]] = []
         self.final_report = ""
         self.error: str | None = None
+        self.trigger = 0
 
     def _event(self, kind: str, **data: Any) -> dict[str, Any]:
-        ev = {"seq": len(self.events) + 1, "at": self.clock().isoformat(timespec="seconds"), "type": kind, **data}
+        ev = {"seq": len(self.events) + 1, "at": self.clock().isoformat(timespec="seconds"), "type": kind,
+              **({"trigger": self.trigger} if self.trigger else {}), **data}
         self.events.append(ev)
         return ev
+
+    def begin_trigger(self, event: dict[str, Any]) -> int:
+        self.trigger += 1
+        self._event("trigger", input_event=event)
+        return self.trigger
+
+    def end_trigger(self, report: str) -> None:
+        mine = [e for e in self.events if e.get("trigger") == self.trigger]
+        acted = any(e["type"] in ("approval",) or (e["type"] == "tool_call" and e["tool"] in PHONE_WRITES)
+                    or (e["type"] == "tool_call" and e["tool"] == "write_review_plan") for e in mine)
+        self._event("trigger_result", outcome="acted" if acted else "silent", report=report)
 
     def record_tool_call(self, name: str, args: dict[str, Any], result: Any, ok: bool = True) -> None:
         self._event("tool_call", tool=name, args=args, result=result, ok=ok)
@@ -72,32 +90,51 @@ class RunTrace:
         self._event("approval", tool=tool, args=args, decision="approved" if approved else "rejected",
                     reason=reason)
 
-    def record_decision(self, student: str, makeup_needed: bool, reason: str) -> None:
-        self._event("decision", student=student, makeup_needed=makeup_needed, reason=reason)
+    def record_decision(self, student: str, action: str, reason: str, evidence: list[str] | None = None,
+                        proposal_id: str = "") -> None:
+        self._event("decision", student=student, action=action, reason=reason, evidence=evidence or [],
+                    proposal_id=proposal_id)
+
+    def record_plan(self, todos: Any) -> None:
+        self._event("plan", todos=todos)
+
+    def record_subagent(self, subagent: str, brief: str, result: str) -> None:
+        self._event("subagent", subagent=subagent, brief=brief, result=result)
 
     def note(self, text: str, **data: Any) -> None:
         self._event("note", text=text, **data)
 
+    def add_messages(self, messages: list[BaseMessage]) -> None:
+        self.messages.append({"trigger": self.trigger, "messages": [serialize_message(m) for m in messages]})
+
     def set_messages(self, messages: list[BaseMessage]) -> None:
-        self.messages = [serialize_message(m) for m in messages]
+        self.messages = [{"trigger": self.trigger, "messages": [serialize_message(m) for m in messages]}]
 
     def summary(self) -> dict[str, Any]:
-        done, held = [], []
+        per: list[dict[str, Any]] = []
         for ev in self.events:
-            if ev["type"] == "tool_call" and ev["tool"] in ("add_calendar_event", "prepare_message"):
-                (done if ev["ok"] else held).append(
+            if ev["type"] == "trigger":
+                per.append({"trigger": ev["trigger"], "event": ev["input_event"], "decisions": [],
+                            "actions_done": [], "actions_held": [], "outcome": None})
+                continue
+            if not per:
+                per.append({"trigger": 0, "event": None, "decisions": [], "actions_done": [],
+                            "actions_held": [], "outcome": None})
+            cur = per[-1]
+            if ev["type"] == "decision":
+                cur["decisions"].append({k: ev[k] for k in ("student", "action", "reason", "proposal_id")})
+            elif ev["type"] == "tool_call" and ev["tool"] in PHONE_WRITES:
+                ok = ev["ok"] and ev["result"].get("saved", True) is not False \
+                    and ev["result"].get("removed", True) is not False
+                (cur["actions_done"] if ok else cur["actions_held"]).append(
                     {"tool": ev["tool"], "args": ev["args"],
-                     "status": "executed" if ev["ok"] else f"failed: {ev['result']}"})
-            if ev["type"] == "approval" and ev["decision"] == "rejected":
-                held.append({"tool": ev["tool"], "args": ev["args"], "status": "보류 (원장 거절)",
-                             "보류 사유": ev["reason"]})
-        return {
-            "decisions": [{k: ev[k] for k in ("student", "makeup_needed", "reason")}
-                          for ev in self.events if ev["type"] == "decision"],
-            "actions_done": done,
-            "actions_held": held,
-            "message_sent": False,
-        }
+                     "status": "executed" if ok else f"not done: {ev['result']}"})
+            elif ev["type"] == "approval" and ev["decision"] == "rejected":
+                cur["actions_held"].append({"tool": ev["tool"], "args": ev["args"], "status": "보류 (거절)",
+                                            "보류 사유": ev["reason"]})
+            elif ev["type"] == "trigger_result":
+                cur["outcome"] = ev["outcome"]
+        return {"triggers": per, "message_sent": False}
 
     def to_dict(self) -> dict[str, Any]:
         return {

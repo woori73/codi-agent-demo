@@ -1,0 +1,47 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.",
+  "user": {
+    "role": "학원 강사 (가상)",
+    "target": "담당 학생 학생A~학생E",
+    "goal": "학교 시험 전에 학생마다 약한 개념을 바로잡는다"
+  },
+  "preferences": {
+    "student_styles": {
+      "학생A": [
+        "그림",
+        "예시",
+        "단계별"
+      ],
+      "학생B": [
+        "예시",
+        "그림",
+        "단계별"
+      ],
+      "학생C": [
+        "단계별",
+        "예시",
+        "그림"
+      ],
+      "학생D": [
+        "예시",
+        "단계별",
+        "그림"
+      ],
+      "학생E": [
+        "단계별",
+        "예시",
+        "그림"
+      ]
+    },
+    "max_review_problems": 5,
+    "session_minutes": 60,
+    "no_session_days": [
+      "토",
+      "일"
+    ],
+    "contact_parents": "always",
+    "contact_parents_note": "새 약점이 보이면 바로 학부모에게 알림",
+    "notes": "실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터."
+  },
+  "_variant": "선호 변경판: 학생A는 그림 설명을 먼저, 토·일 수업 없음, 복습 문제 최대 5개, 새 약점도 학부모에게 알림"
+}

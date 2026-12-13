@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "codi-agent-demo"
 version = "0.1.0"
-description = "Personal agent demo: absences -> make-up class judgment -> approved phone actions (Deep Agents)"
+description = "Learning-coach agent demo: graded-sheet events -> review plan -> approved phone actions (Deep Agents)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

@@ -13,3 +13,6 @@ dist/
 runs/*.json
 !runs/examples_fake/
 !runs/examples_real/
+/state/
+/out/
+runs/out/

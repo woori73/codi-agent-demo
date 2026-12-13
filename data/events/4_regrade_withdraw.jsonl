@@ -1,0 +1,2 @@
+{"type": "graded_sheet_arrived", "at": "2026-12-14T17:30", "file": "data/sheets/C_2026-12-14_math.json"}
+{"type": "regrade_corrected", "at": "2026-12-15T09:00", "file": "data/sheets/C_2026-12-14_math.json", "no": 7, "now_correct": true, "note": "채점 오류: 학생 답 (x+2)(x-2) 가 정답이었음"}
