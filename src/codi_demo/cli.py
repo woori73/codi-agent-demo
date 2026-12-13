@@ -14,6 +14,14 @@ from .phone import AdbPhoneDriver, FakePhoneDriver, FlakyScreenDriver, PhoneDriv
 from .phone.fake import DEFAULT_DEMO_ACCOUNT, OWNER_ACCOUNT
 
 
+HEADER = """코디 — LangChain판
+실제 제품 「코디」(학원 원장을 위한 개인 AI 비서실장 앱)의 핵심을 LangChain deepagents 로 작게 다시 만든 판입니다:
+이벤트를 감지하고 → 판단하고 → 승인을 먼저 받고 → 실행합니다. 여러 AI 비서에게 물어 종합하고, 휴대폰 비서 앱
+다루는 법을 빨리 익히며, 모든 단계를 기록합니다(LangSmith). 실제 실행은 Claude 모델과 실제 휴대폰(adb)을 쓰고,
+가짜 실행(--fake-model --fake-phone)은 스크립트 가짜 모델(LLM 아님)·스크립트 답·가상 휴대폰·가상 시간입니다.
+데이터(학생A~E 등)는 모두 가상입니다."""
+
+
 def load_dotenv(path: str | Path = ".env", environ: dict[str, str] | None = None) -> int:
     """Minimal .env loader (KEY=VALUE lines). Existing variables win. Returns how many were set."""
     environ = os.environ if environ is None else environ
@@ -61,6 +69,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--howto-memory", default="state/howto_memory.json",
                      help="learned how-to memory for assistant apps (kept across runs)")
     run.add_argument("--reset-howto", action="store_true", help="forget learned how-to before this run")
+    run.add_argument("--panel", action="store_true",
+                     help="write a live panel out/<case>/panel.html (open it in a browser; refreshes every second)")
     return parser
 
 
@@ -124,9 +134,23 @@ def cmd_watch(args: argparse.Namespace) -> int:
                        "assistants_time": "virtual (fake run)" if runtime.virtual_time else "real"})
     ctx = DemoContext(workspace, phone, trace, state, Path(args.out_dir or Path("out") / case), assistants=runtime)
     agent = build_agent(model, ctx)
+    print(HEADER)
+    print(f"모드: {'가짜 실행 · 가상 시간' if args.fake_model else '실제 실행'} · 케이스 {case}\n")
+    approver = make_approver(args)
+    live = None
+    if args.panel:
+        from .live_panel import LivePanel, PanelApprover
+
+        mode = ("가짜 실행 · 가상 시간 (스크립트 답)" if args.fake_model and args.fake_phone
+                else "가짜 모델 (LLM 아님)" if args.fake_model else "실제 실행")
+        live = LivePanel(ctx.out_dir, case, mode, langsmith=trace.meta)
+        trace.listeners.append(live.on_trace_event)
+        runtime.observer = live.on_assistants
+        approver = PanelApprover(approver, live)
+        print(f"라이브 패널: {live.html_path.resolve()}  (브라우저로 열면 1초마다 갱신)\n")
     exit_code = 0
     try:
-        replay(agent, ctx, events, make_approver(args))
+        replay(agent, ctx, events, approver)
         print("\n" + trace.final_report)
     except KeyboardInterrupt:
         trace.error = "interrupted by user"
@@ -135,6 +159,8 @@ def cmd_watch(args: argparse.Namespace) -> int:
         trace.error = f"{type(exc).__name__}: {exc}"
         print(f"run failed: {trace.error}", file=sys.stderr)
         exit_code = 1
+    if live is not None:
+        live.finish(trace.error)
     path = trace.write(args.runs_dir)
     print(f"\nrun log: {path}\nplans: {ctx.out_dir}")
     return exit_code

@@ -1,4 +1,15 @@
-# Codi demo — 학원 강사의 학습 코치 에이전트 (LangChain Deep Agents)
+# 코디 — LangChain판
+
+> **코디 — LangChain판**은 실제 제품 「코디」(학원 원장을 위한 개인 AI 비서실장 앱)의 핵심을 LangChain **deepagents** 로 작게 다시 만든 판입니다.
+> 코디의 핵심 그대로 **이벤트를 감지하고 → 판단하고 → 승인을 먼저 받고 → 실행**하며, **여러 AI 비서에게 물어 종합**하고,
+> **휴대폰 비서 앱 다루는 법을 빨리 익히고**, **모든 단계를 LangSmith에 기록**합니다.
+> **실제 실행**은 Claude 모델 + 실제 휴대폰(adb) + LangSmith(키가 있을 때)이고, **가짜 실행**(`--fake-model --fake-phone`)은
+> 스크립트 가짜 모델(LLM 아님)·스크립트 답·가상 휴대폰·**가상 시간**입니다 — 화면과 문서에 「가짜 실행 · 가상 시간」이 찍힙니다.
+> 영상용 라이브 패널: `watch ... --panel` → `out/<케이스>/panel.html` 을 브라우저로 열면 1초마다 갱신됩니다 (서버·인터넷 불필요).
+
+<p align="center"><img src="assets/codi_logo.png" alt="코디" width="96"></p>
+
+## 개요 — 학원 강사의 학습 코치 에이전트 (LangChain Deep Agents)
 
 > 한국어 설명이 먼저, [English](#english) 가 뒤에 있습니다.
 > 모든 학생·학부모·학교·전화번호는 **가상 데이터**입니다 (학생A… / 010-0000-000X / 가상 학교).
@@ -135,7 +146,16 @@ python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --fake-mod
 python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --fake-model --fake-phone --case ask2
 # 실제 실행 (Claude 키 + 폰, 승인 카드에서 y):
 python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --allow-real-device
+# 영상용 라이브 패널 (out/<케이스>/panel.html 을 브라우저로 열어 두기, 승인은 콘솔에서)
+python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --allow-real-device --panel
 ```
+
+**라이브 패널 (`--panel`)**: 실행이 `out/<케이스>/panel.html`(+ `panel.json`)을 바뀔 때마다 통째로 다시 씁니다. 페이지는 1초마다 스스로 새로 고치므로
+**파일을 브라우저로 열기만 하면** 됩니다(file:// 에서 막히는 fetch 를 쓰지 않음, 외부 리소스 없음, 실행이 끝나면 새로 고침 멈춤).
+보이는 것: 코디 로고 + 「코디 · LangChain판」, 감지→판단→승인→실행 단계, 지금 이벤트, 할 일(write_todos), 승인 카드(승인은 콘솔에서),
+도착 순서대로의 비서 답과 초, 60초 상태, 종합의견, 선생님 결정, 빨리 익히기 시간표, 「모든 단계는 LangSmith에 기록됩니다」.
+모든 글자는 HTML 이스케이프하고, 전화번호 모양 숫자는 가리며, API 키·기기 시리얼 같은 비밀 환경변수 값은 패널에 쓰기 전에 지웁니다.
+Windows: `start out\9_ask_assistants\panel.html` · Mac: `open out/9_ask_assistants/panel.html`.
 
 **노트북에서만 쓸 비서 앱 추가** (공개 전 앱 이름이 저장소에 들어가지 않게): `data/assistants.local.example.json` 을
 `data/assistants.local.json` 으로 복사해 `id`, `label`(표시 이름), `backend: "phone_app"`, `package`, `launch.method`, `category` 를 적습니다.
@@ -334,6 +354,12 @@ given/when/then 구조. 가짜 모델 + 가짜 폰으로 실제 Deep Agent 그�
 
 <a id="english"></a>
 # English
+
+**Codi — LangChain edition**: a small version of the owner's real product *Codi* (a personal AI chief-of-staff app
+for an academy owner) rebuilt with LangChain **deepagents**: detect an event → judge → approval first → act; ask several
+AI assistants and synthesize; learn how to drive phone apps quickly; trace everything (LangSmith). Real mode = Claude +
+real phone (adb); fake mode (`--fake-model --fake-phone`) = scripted fake model (not an LLM), scripted answers, simulated
+phone and virtual time. `watch ... --panel` writes a live, self-refreshing `out/<case>/panel.html` for the video.
 
 **Codi demo** is a learning-coach agent for an academy teacher, built on **LangChain Deep Agents**.
 All students, parents, schools and numbers are **fictional** (학생A… / 010-0000-000X).

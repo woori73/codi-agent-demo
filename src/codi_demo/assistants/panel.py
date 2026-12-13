@@ -59,19 +59,22 @@ class PanelResult:
 
 def run_panel(backends: list[AssistantBackend], question: str, clock: Clock, emit: Callable[[str], None] = print,
               poll_interval: float = POLL_INTERVAL_S, status_at: float = STATUS_AT_S, cap: float = CAP_S,
-              time_note: str = "") -> PanelResult:
+              time_note: str = "", on_update: Callable[[PanelResult, list[str]], None] | None = None) -> PanelResult:
     """Dispatch to every backend (API ones first: they run in parallel; phone apps one after
-    another without waiting for replies), then poll in turn until all answered or `cap`."""
+    another without waiting for replies), then poll in turn until all answered or `cap`.
+    `on_update(result, waiting_labels)` is called after every printed line (live panel)."""
     res = PanelResult(question)
+    pending: list[AssistantBackend] = []
 
     def say(line: str) -> None:
         res.lines.append(line)
         emit(line)
+        if on_update is not None:
+            on_update(res, [p.label for p in pending])
 
     t0 = clock.now()
     say(f"질문을 보냅니다 ({len(backends)}곳){time_note}")
     ordered = sorted(backends, key=lambda b: isinstance(b, PhoneAppBackend))
-    pending: list[AssistantBackend] = []
     for b in ordered:
         try:
             b.dispatch(question)
@@ -149,6 +152,7 @@ class PanelRuntime:
     status_at: float = STATUS_AT_S
     cap: float = CAP_S
     label: str = ""
+    observer: Callable[[str, dict[str, Any]], None] | None = None  # live panel: ("progress"|"record", data)
 
 
 def fake_apps(config: AssistantsConfig) -> dict[str, FakeApp]:
@@ -273,8 +277,15 @@ def _ask(runtime: PanelRuntime, panel_id: str, question: str, specs: list[Assist
          context: str, out_dir: Path) -> dict[str, Any]:
     backends = [runtime.make_backend(s) for s in specs]
     note = " · 가상 시간(가짜 실행)" if runtime.virtual_time else ""
+    observer = runtime.observer
+    on_update = None
+    if observer is not None:
+        def on_update(r: PanelResult, waiting: list[str]) -> None:
+            observer("progress", {"panel_id": panel_id, "question": question, "answers": list(r.answers),
+                                  "waiting": waiting, "status_line": r.status_line, "failed": list(r.failed),
+                                  "timed_out": list(r.timed_out), "virtual_time": runtime.virtual_time})
     res = run_panel(backends, question, runtime.clock, runtime.emit, runtime.poll_interval, runtime.status_at,
-                    runtime.cap, time_note=note)
+                    runtime.cap, time_note=note, on_update=on_update)
     reply_detect = {b.id: b.timing.get("reply_detect") for b in backends}
     for d in res.dispatch:
         d["reply_detect"] = reply_detect.get(d["id"])
@@ -308,6 +319,8 @@ def _ask(runtime: PanelRuntime, panel_id: str, question: str, specs: list[Assist
         table.write_text(timing_table_md(rows, runtime.virtual_time), encoding="utf-8")
         files["timing"] = str(table)
     record["files"] = files
+    if observer is not None:
+        observer("record", record)
     annotate_langsmith({"codi_panel_id": panel_id, "codi_panel_total_s": res.total_seconds,
                         "codi_dispatch": res.dispatch, "codi_howto_timing": rows,
                         "codi_virtual_time": runtime.virtual_time,

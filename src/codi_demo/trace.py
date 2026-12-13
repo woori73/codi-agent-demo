@@ -66,11 +66,17 @@ class RunTrace:
         self.final_report = ""
         self.error: str | None = None
         self.trigger = 0
+        self.listeners: list[Callable[[dict[str, Any]], None]] = []  # e.g. the live panel (--panel)
 
     def _event(self, kind: str, **data: Any) -> dict[str, Any]:
         ev = {"seq": len(self.events) + 1, "at": self.clock().isoformat(timespec="seconds"), "type": kind,
               **({"trigger": self.trigger} if self.trigger else {}), **data}
         self.events.append(ev)
+        for listen in self.listeners:
+            try:
+                listen(ev)
+            except Exception:  # a display must never break the run
+                pass
         return ev
 
     def begin_trigger(self, event: dict[str, Any]) -> int:
