@@ -166,7 +166,15 @@ def cmd_watch(args: argparse.Namespace) -> int:
     return exit_code
 
 
+def safe_console(stream: Any) -> None:
+    """Keep a non-UTF-8 console (e.g. Windows cp949) from crashing on symbols like an em dash."""
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    safe_console(sys.stdout)
+    safe_console(sys.stderr)
     load_dotenv()
     args = build_parser().parse_args(argv)
     if args.command == "watch":

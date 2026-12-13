@@ -43,7 +43,7 @@ TOOL_TITLES = {
     "remove_calendar_event": "캘린더 일정 지우기",
     "prepare_message": "학부모 문자 작성 화면 열기 (보내지 않음)",
     "ask_assistants": "AI 비서들에게 질문 보내기",
-    "decide_opinion": "종합의견 보고 결정하기",
+    "decide_opinion": "종합 의견 보고 결정하기",
 }
 TOOL_ACTIVITY = {
     "get_previous_state": "이전 기록 확인",
@@ -257,18 +257,20 @@ def _assistants_html(a: dict[str, Any]) -> str:
         rows = "".join(
             f'<li><div class="ans-head"><span class="ord">{_e(x.get("order"))}</span>'
             f'<b>{_e(x.get("label"))}</b><span class="sec">{_e(x.get("seconds"))}초</span></div>'
-            f'<p>{_e(x.get("text"))}</p></li>' for x in answers)
+            f'<p>{_e(str(x.get("text") or "").replace("**", ""))}</p></li>' for x in answers)
         parts.append(f'<ol class="answers">{rows}</ol>')
     else:
         parts.append('<p class="muted">아직 도착한 답이 없습니다.</p>')
-    if a.get("waiting"):
-        parts.append(f'<p class="waiting"><span class="pulse"></span>대기 중: {_e(", ".join(a["waiting"]))}</p>')
-    if a.get("status_line"):
+    timed = {t.get("label") for t in a.get("timed_out") or []}
+    waiting = [w for w in a.get("waiting") or [] if w not in timed]
+    if waiting:
+        parts.append(f'<p class="waiting"><span class="pulse"></span>대기 중: {_e(", ".join(waiting))}</p>')
+    if a.get("status_line") and not timed:
         parts.append(f'<p class="status">{_e(a["status_line"])}</p>')
     for f in a.get("failed") or []:
         parts.append(f'<p class="warn">보내지 못함: {_e(f.get("label"))} — {_e(f.get("error"))}</p>')
     for t in a.get("timed_out") or []:
-        parts.append(f'<p class="warn">시간 초과 (3분): {_e(t.get("label"))}</p>')
+        parts.append(f'<p class="warn">시간 초과 (3분) · 답변 없음: {_e(t.get("label"))}</p>')
     if a.get("virtual_time"):
         parts.append('<p class="muted small">가상 시간 (가짜 실행: 스크립트 답 · 가상 휴대폰)</p>')
     return "".join(parts)
@@ -289,7 +291,7 @@ def _synthesis_html(syn: dict[str, Any]) -> str:
     return "".join(out)
 
 
-def _decision_html(dec: dict[str, Any], options: dict[str, Any]) -> str:
+def _decision_html(dec: dict[str, Any], options: dict[str, Any], timed_out: set[str] = frozenset()) -> str:
     choice = dec.get("choice") or ""
     if choice:
         text = options.get(choice, "두 안 병행" if choice == "mixed" else "")
@@ -298,7 +300,8 @@ def _decision_html(dec: dict[str, Any], options: dict[str, Any]) -> str:
         head = f'<p class="big">모두 거절 — 사유: {_e(dec.get("reason") or "-")}</p>'
     adoption = dec.get("adoption") or {}
     words = {"adopted": "채택", "partial": "부분 반영", "not": "미채택"}
-    chips = "".join(f'<span class="chip {_e(v)}">{_e(k)} · {_e(words.get(v, v))}</span>' for k, v in adoption.items())
+    chips = "".join(f'<span class="chip {_e(v)}">{_e(k)} · {_e("시간 초과 · 답변 없음" if k in timed_out else words.get(v, v))}</span>'
+                    for k, v in adoption.items())
     return head + (f'<div class="chips">{chips}</div>' if chips else "")
 
 
@@ -312,13 +315,14 @@ def _timing_html(rows: list[dict[str, Any]], virtual: bool) -> str:
     unit = "가상 시간 (가짜 실행)" if virtual else "실제 휴대폰"
     return (f'<div class="tablewrap"><table><thead><tr><th>앱</th><th>횟수</th><th>1회차 보내기</th>'
             f'<th>최근 보내기</th><th>빨라짐</th></tr></thead><tbody>{body}</tbody></table></div>'
-            f'<p class="muted small">단위: 초, {_e(unit)} · 처음엔 화면을 읽어 입력칸·보내기 버튼을 찾고, '
+            f'<p class="muted small">단위: 초, {_e(unit)}, 질문 전송 시간(응답 대기 제외) · 처음엔 화면을 읽어 입력칸·보내기 버튼을 찾고, '
             f'다음부터는 익힌 위치로 바로 실행합니다.</p>')
 
 
 def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
     """The whole page. `state` must already be scrubbed; every value is escaped here."""
-    sec = []
+    left, middle, right = [], [], []
+    sec = left
     ev = state.get("event")
     if ev:
         outcome = f'<p class="outcome">{_e(ev["outcome"])}</p>' if ev.get("outcome") else ""
@@ -332,6 +336,9 @@ def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
         items = "".join(f'<li class="{_e(t["status"])}"><span class="mark">{TODO_MARK.get(t["status"], "○")}</span>'
                         f'{_e(t["content"])}</li>' for t in state["todos"])
         sec.append(_section("할 일 (write_todos)", f'<ul class="todos">{items}</ul>'))
+    a = state.get("assistants")
+    asking = bool(a) or (ev or {}).get("type") == "ask_opinions"
+    sec = left if asking else middle
     for card in state.get("approvals") or []:
         status = {"pending": '<span class="badge wait">콘솔에서 승인을 기다리는 중</span>',
                   "approved": '<span class="badge ok">승인됨</span>',
@@ -341,16 +348,17 @@ def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
                    f'<h2>승인 카드 · {_e(card["title"])}</h2>{status}</div>'
                    f'<pre>{_e(card["body"])}</pre>{choice}'
                    f'<p class="muted small">승인 전에는 아무것도 실행하지 않습니다.</p></section>')
-    a = state.get("assistants")
     if a:
-        sec.append(_section("AI 비서들의 답 (도착 순서)", _assistants_html(a)))
+        middle.append(_section("AI 비서들의 답 (도착 순서)", _assistants_html(a)))
         if a.get("synthesis"):
-            sec.append(_section("종합의견", _synthesis_html(a["synthesis"]), "synthesis"))
+            right.append(_section("종합 의견", _synthesis_html(a["synthesis"]), "synthesis"))
         if a.get("decision"):
-            sec.append(_section("선생님 결정", _decision_html(a["decision"], a.get("options") or {})))
+            middle.append(_section("선생님 결정", _decision_html(a["decision"], a.get("options") or {},
+                                                           {t.get("label") for t in a.get("timed_out") or []})))
         if a.get("howto_timing"):
-            sec.append(_section("빨리 익히기 — 휴대폰 비서 앱 다루기 시간", _timing_html(a["howto_timing"],
-                                                                         bool(a.get("virtual_time")))))
+            middle.append(_section("빨리 익히기 — 휴대폰 비서 앱 다루기 시간", _timing_html(a["howto_timing"],
+                                                                            bool(a.get("virtual_time")))))
+    sec = left if asking else right
     if state.get("activity"):
         items = "".join(f"<li>{_e(x)}</li>" for x in state["activity"])
         sec.append(_section("진행 기록", f'<ul class="activity">{items}</ul>'))
@@ -385,7 +393,8 @@ def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
   {live}
 </header>
 {_stepper(state.get("stage", ""))}
-{"".join(sec)}
+<div class="cols"><div class="col">{"".join(left)}</div><div class="col">{"".join(middle)}</div>
+<div class="col">{"".join(right)}</div></div>
 <footer>
   <p><b>모든 단계는 LangSmith에 기록됩니다</b></p>
   <p class="muted small">{ls_note} · 갱신 {_e(state.get("updated_at"))}</p>
@@ -480,4 +489,8 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 th,td:first-child{white-space:nowrap}
 th{color:var(--muted);font-weight:600}
 footer{text-align:center;margin-top:18px}
+@media (min-width:1200px){main{max-width:1880px;padding:16px 24px 24px}body{font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+pre,table,.small,.activity li,.history li,h2,h3{font-size:14px}
+th,td{padding:5px 4px}th{white-space:normal}.tablewrap{overflow-x:visible}}
 """

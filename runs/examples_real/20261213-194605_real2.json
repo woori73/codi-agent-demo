@@ -1,0 +1,763 @@
+{
+  "case": "real2",
+  "started_at": "2026-12-13T19:46:05+09:00",
+  "finished_at": "2026-12-13T19:49:59+09:00",
+  "input": {
+    "events_file": "data/events/9_ask_assistants.jsonl",
+    "events": [
+      {
+        "type": "ask_opinions",
+        "at": "2026-12-15T20:00",
+        "student": "학생B",
+        "concept": "일차함수 기울기",
+        "category": "복습 방식",
+        "question": "학생B가 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "note": "선생님이 직접 묻는 질문 (가상)"
+      }
+    ],
+    "profile_file": "profile.json"
+  },
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "phone_backend": "adb",
+    "approval_mode": "interactive",
+    "fault_injection": null,
+    "langsmith_tracing": true,
+    "langsmith_project": "codi-demo",
+    "assistants_config": [
+      "assistants.json",
+      "assistants.local.json"
+    ],
+    "howto_memory": "howto_memory.json",
+    "assistants_time": "real"
+  },
+  "summary": {
+    "triggers": [
+      {
+        "trigger": 1,
+        "event": {
+          "type": "ask_opinions",
+          "at": "2026-12-15T20:00",
+          "student": "학생B",
+          "concept": "일차함수 기울기",
+          "category": "복습 방식",
+          "question": "학생B가 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+          "options": {
+            "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+            "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+          },
+          "note": "선생님이 직접 묻는 질문 (가상)"
+        },
+        "decisions": [
+          {
+            "student": "학생B",
+            "action": "adopt",
+            "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 채점지 근거 없어 준비하지 않음.",
+            "proposal_id": ""
+          }
+        ],
+        "actions_done": [
+          {
+            "tool": "ask_assistants",
+            "args": {
+              "question": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+              "assistants": [],
+              "options": {
+                "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+                "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+              },
+              "category": "복습 방식",
+              "student": "학생B"
+            },
+            "status": "executed"
+          }
+        ],
+        "actions_held": [],
+        "outcome": "acted"
+      }
+    ],
+    "message_sent": false
+  },
+  "final_report": "### 이벤트 1: ask_opinions (2026-12-15T20:00)\n개입 없음 대신 의견 수렴만 처리했습니다. 선생님이 **B안(그래프로 다시 설명한 뒤 퀴즈)**을 채택했고, 기록은 `adopt`로 남겼습니다.\n\n- **판단 근거:** 12/07에 예시 방식으로 복습해 그 자리에서는 통과했지만 다시 틀렸습니다. 개념 이해가 자리 잡지 못한 것으로 보여, 난이도가 아니라 설명 방식을 바꿉니다. 그래프(그림)는 학생B의 선호 2순위입니다.\n- **AI 비서 의견:** Claude와 ChatGPT는 B안, Muse는 두 안을 섞은 구성이었고, Grok은 3분 안에 답하지 못했습니다. 종합의견도 B안입니다. 비서 통계에는 Claude와 ChatGPT 채택, Muse 부분 채택, Grok 미채택으로 남았습니다.\n- **운영 제안:**\n  - 그래프 설명에 수치 예시를 곁들입니다.\n  - 학생이 기울기의 의미를 말로 설명하게 합니다.\n  - 그래프 읽기, 두 점으로 구하기, 식에서 찾기 유형으로 10문제 이내로 풉니다.\n  - 12/17이나 12/19경 짧게 재확인합니다. 수학 기말이 12/23이라 8일이 남았습니다.\n- **하지 않은 일:**\n  - 캘린더 일정과 워크시트는 만들지 않았습니다. 이번 요청은 방식에 대한 질문이었고 새 채점지도 없었습니다.\n  - 학부모 문자는 준비하지 않았습니다. 이번에 틀린 문항을 확인할 채점지가 없었습니다.\n- **참고:** 처음 `record_decision`에 패널 ID(Q-1)를 제안 ID로 넣었다가 오류가 나서, ID 없이 다시 기록했습니다.\n- **비서 응답 기록:** `out\\real2\\assistants.md`\n\n원하시면 12/16~12/19 빈 시간(12/16·12/17 19:00, 12/18 18:00, 12/19 10:00 중)으로 복습 시간과 워크시트를 이어서 준비하겠습니다.",
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-13T19:46:06+09:00",
+      "type": "trigger",
+      "trigger": 1,
+      "input_event": {
+        "type": "ask_opinions",
+        "at": "2026-12-15T20:00",
+        "student": "학생B",
+        "concept": "일차함수 기울기",
+        "category": "복습 방식",
+        "question": "학생B가 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "note": "선생님이 직접 묻는 질문 (가상)"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-13T19:46:09+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_learning_history",
+      "args": {
+        "student": "학생B"
+      },
+      "result": {
+        "student": "학생B",
+        "grade": "중3",
+        "subject": "수학",
+        "parent_label": "학생B 학부모",
+        "concepts": {
+          "일차함수 기울기": {
+            "wrong_before": 4,
+            "resolved": true,
+            "tried_styles": [
+              {
+                "style": "예시",
+                "date": "2026-12-07",
+                "result": "복습 직후 확인 문제 통과"
+              }
+            ],
+            "last_wrong": "2026-12-05"
+          },
+          "연립방정식 활용": {
+            "wrong_before": 1,
+            "resolved": true,
+            "tried_styles": [],
+            "last_wrong": "2026-11-10"
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-13T19:46:09+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_previous_state",
+      "args": {
+        "student": "학생B"
+      },
+      "result": {
+        "processed_sheets": [],
+        "proposals": [],
+        "messages_prepared": [],
+        "regrades": [],
+        "exam_overrides": {},
+        "recent_decisions": [],
+        "assistant_panels": [],
+        "assistant_stats": {}
+      },
+      "ok": true
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-13T19:46:09+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_calendar",
+      "args": {
+        "date_from": "2026-12-15",
+        "date_to": "2026-12-31"
+      },
+      "result": {
+        "source": "data/calendar.json (가상 데이터)",
+        "owner_busy": [
+          {
+            "start": "2026-12-16T18:00",
+            "end": "2026-12-16T21:00",
+            "title": "학부모 설명회 (가상)"
+          },
+          {
+            "start": "2026-12-17T18:30",
+            "end": "2026-12-17T21:00",
+            "title": "강사 회의 (가상)"
+          },
+          {
+            "start": "2026-12-18T17:00",
+            "end": "2026-12-18T22:00",
+            "title": "기말 직전 특강 (가상)"
+          },
+          {
+            "start": "2026-12-22T18:00",
+            "end": "2026-12-22T21:00",
+            "title": "정규 수업 (가상)"
+          }
+        ],
+        "session_slots": [
+          {
+            "start": "2026-12-15T19:00",
+            "end": "2026-12-15T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-16T19:00",
+            "end": "2026-12-16T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-17T19:00",
+            "end": "2026-12-17T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-18T18:00",
+            "end": "2026-12-18T19:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-19T10:00",
+            "end": "2026-12-19T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-20T10:00",
+            "end": "2026-12-20T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-21T19:00",
+            "end": "2026-12-21T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-22T19:00",
+            "end": "2026-12-22T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-23T19:00",
+            "end": "2026-12-23T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-26T10:00",
+            "end": "2026-12-26T11:00",
+            "room": "자습실 1"
+          }
+        ],
+        "codi_sessions": [],
+        "exams": [
+          {
+            "subject": "영어",
+            "date": "2026-12-28",
+            "label": "기말고사 영어 (가상 학교)"
+          },
+          {
+            "subject": "수학",
+            "date": "2026-12-23",
+            "label": "기말고사 수학 (가상 학교)"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-13T19:46:18+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "ask_assistants",
+      "args": {
+        "question": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "context": "일차함수 기울기: 과거 4회 오답, 12/07 예시 방식으로 복습해 직후 확인 문제는 통과했으나 이후 다시 틀림(개념 오해 가능성). 학생 설명 선호 순서: 예시 > 그림 > 단계별. 수학 기말고사 12/23, 오늘 12/15로 8일 남음. 복습 문제 상한 10개, 세션 60분.",
+        "category": "복습 방식",
+        "student": "학생B"
+      },
+      "decision": "approved",
+      "reason": ""
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-13T19:49:39+09:00",
+      "type": "assistants_panel",
+      "trigger": 1,
+      "panel_id": "Q-1",
+      "question": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+      "arrival": [
+        [
+          "Claude (API)",
+          3
+        ],
+        [
+          "ChatGPT 앱",
+          36
+        ],
+        [
+          "Muse 앱",
+          40
+        ]
+      ],
+      "status_line": "[60초] 3/4 도착 · 대기 중: Grok 앱",
+      "timed_out": [
+        {
+          "id": "grok_app",
+          "label": "Grok 앱"
+        }
+      ],
+      "failed": [],
+      "dispatch": [
+        {
+          "id": "claude_api",
+          "label": "Claude (API)",
+          "mode": "api",
+          "dispatch_s": 0.0,
+          "reply_detect": null
+        },
+        {
+          "id": "chatgpt_app",
+          "label": "ChatGPT 앱",
+          "mode": "memory",
+          "launch_method": "send_intent",
+          "dispatch_s": 5.11,
+          "reply_detect": "memory"
+        },
+        {
+          "id": "muse_app",
+          "label": "Muse 앱",
+          "mode": "memory",
+          "launch_method": "send_intent",
+          "dispatch_s": 3.61,
+          "reply_detect": "memory"
+        },
+        {
+          "id": "grok_app",
+          "label": "Grok 앱",
+          "mode": "memory",
+          "launch_method": "send_intent",
+          "dispatch_s": 3.5,
+          "reply_detect": null
+        }
+      ],
+      "howto_timing": [
+        {
+          "app": "chatgpt_app",
+          "label": "ChatGPT 앱",
+          "runs": 5,
+          "first_mode": "discovery",
+          "first_s": 11.7,
+          "latest_mode": "memory",
+          "latest_s": 5.1,
+          "speedup": 2.3
+        },
+        {
+          "app": "muse_app",
+          "label": "Muse 앱",
+          "runs": 5,
+          "first_mode": "discovery",
+          "first_s": 12.6,
+          "latest_mode": "memory",
+          "latest_s": 3.6,
+          "speedup": 3.5
+        },
+        {
+          "app": "grok_app",
+          "label": "Grok 앱",
+          "runs": 5,
+          "first_mode": "discovery",
+          "first_s": 10.1,
+          "latest_mode": "memory",
+          "latest_s": 3.5,
+          "speedup": 2.9
+        }
+      ],
+      "virtual_time": false
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-13T19:49:39+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "ask_assistants",
+      "args": {
+        "question": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+        "assistants": [],
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "category": "복습 방식",
+        "student": "학생B"
+      },
+      "result": {
+        "panel_id": "Q-1",
+        "question_sent": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+        "sent_to": [
+          "Claude (API)",
+          "ChatGPT 앱",
+          "Muse 앱",
+          "Grok 앱"
+        ],
+        "answers": [
+          {
+            "order": 1,
+            "label": "Claude (API)",
+            "seconds": 3,
+            "text": "**B안을 추천합니다.**\n\n1. 예시 방식으로 복습했는데도 직후 통과 뒤 다시 틀렸다면, 풀이 절차만 따라 한 것이고 개념 이해(기울기 = y 변화량/x 변화량, 그래프에서 증가·감소 의미)는 자리 잡지 못했을 가능성이 큽니다.\n2. 그래프는 기울기의 의미를 눈으로 확인하게 해 오해를 바로잡기에 좋고, 학생의 두 번째 선호이기도 합니다.\n3. 다만 퀴즈 3문제는 부족하니, 60분 안에서 설명 후 \"왜 그렇게 되는지\" 말로 설명시키기와 서로 다른 유형(그래프 읽기, 두 점으로 구하기, 식 변형) 10문제까지 늘리고, 며칠 뒤(12/19경) 한 번 더 점검하세요."
+          },
+          {
+            "order": 2,
+            "label": "ChatGPT 앱",
+            "seconds": 36,
+            "text": "학생이 예시 설명을 가장 선호하므로, B안을 이렇게 운영하면 좋겠습니다."
+          },
+          {
+            "order": 3,
+            "label": "Muse 앱",
+            "seconds": 40,
+            "text": "구성은 퀴즈 3문제(그래프에서 읽기, 두 점으로 구하기, 식에서 찾기) + 틀린 문제 재풀이 + 간격 확인 1문제로 60분·10문제 상한 안에 들어갑니다. 12/15 기준 기말까지 8일이면 간격 확인을 이틀 간격으로 두 번 넣을 수 있어요."
+          }
+        ],
+        "status_line": "[60초] 3/4 도착 · 대기 중: Grok 앱",
+        "timed_out": [
+          "Grok 앱"
+        ],
+        "failed": [],
+        "synthesis": {
+          "conclusion": "세 비서 모두 B안(그래프로 개념을 다시 설명한 뒤 퀴즈) 쪽입니다. 다만 퀴즈 3문제만으로 끝내지 말고, 개념을 말로 설명시키는 단계와 간격을 둔 재확인을 더하는 것이 좋습니다.",
+          "common": [
+            "다음 복습의 중심은 B안(그래프 설명 + 퀴즈)입니다. 비서 중 A안을 고른 곳은 없습니다.",
+            "퀴즈는 그래프 읽기, 두 점으로 기울기 구하기, 식에서 기울기 찾기처럼 유형을 나누자는 방향이 같습니다(Claude, Muse).",
+            "며칠 간격을 둔 재확인을 넣자는 점도 같습니다(Claude는 12/19경, Muse는 이틀 간격).",
+            "60분 세션과 문제 10개 상한 안에서 운영할 수 있다고 봅니다."
+          ],
+          "differences": [
+            "Claude (API): 'B안 추천'을 분명히 밝혔습니다. 근거는 예시 복습 뒤 직후 통과했다가 다시 틀렸으니 개념 이해가 부족하다는 점입니다. 퀴즈를 3문제에서 10문제로 늘리고 '왜 그런지' 말로 설명시키자고 했습니다.",
+            "ChatGPT 앱: 'B안을 이렇게 운영하자'고 했으나 실제 운영 방법은 없습니다. 이유로 든 '예시 선호'는 B안과 직접 이어지지 않아 근거가 약합니다.",
+            "Muse 앱: A와 B를 직접 고르지 않았습니다. 퀴즈 3문제(B 요소)에 틀린 문제 재풀이(A 요소)와 간격 확인 1문제를 합친 혼합 구성이라 mixed로 분류했습니다. 12/23까지 이틀 간격 확인을 두 번 넣자고 했습니다.",
+            "Claude는 재확인 1회(12/19경), Muse는 2회를 제안해 횟수가 다릅니다."
+          ],
+          "recommendation": "B안으로 진행하되, 그래프 설명에 구체적인 수치 예시를 곁들여 학생이 선호하는 예시 방식을 살리세요. 학생에게 기울기의 의미를 말로 설명시키고, 유형이 다른 문제를 10문제 이내로 풀리세요. 12/17과 12/19경에 짧은 재확인을 넣으면 기말(12/23) 전에 이해가 자리 잡았는지 볼 수 있습니다.",
+          "evidence": [
+            "Claude: 예시 복습 후 직후 통과했지만 다시 틀린 것은 절차만 따라 한 것이어서 개념 이해가 부족할 가능성이 크므로 B안을 추천함",
+            "Claude: 그래프는 기울기의 의미를 눈으로 확인시켜 오해를 바로잡기 좋고 학생의 두 번째 선호이기도 함",
+            "Claude: 퀴즈 3문제는 부족하니 설명 후 말로 설명시키기와 다양한 유형 10문제까지 늘리고 12/19경 재점검할 것",
+            "ChatGPT: 학생이 예시 설명을 선호하므로 B안을 이렇게 운영하자고 했으나 구체적 방법은 없음",
+            "Muse: 퀴즈 3문제(그래프 읽기, 두 점으로 구하기, 식에서 찾기), 틀린 문제 재풀이, 간격 확인 1문제로 60분·10문제 상한 안에 구성 가능",
+            "Muse: 12/15 기준 기말까지 8일이라 이틀 간격 확인을 두 번 넣을 수 있음"
+          ],
+          "stances": {
+            "claude_api": "B",
+            "chatgpt_app": "B",
+            "muse_app": "mixed"
+          },
+          "recommended": "B",
+          "method": "model:claude-sonnet-5-5"
+        },
+        "recommended": "B",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "files": {
+          "md": "out\\real2\\assistants.md",
+          "json": "out\\real2\\assistants.json",
+          "timing": "out\\real2\\howto_timing.md"
+        },
+        "virtual_time": false
+      },
+      "ok": true
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-13T19:49:47+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "decide_opinion",
+      "args": {
+        "panel_id": "Q-1",
+        "choice": "B",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "reason": "예시 방식으로 복습 후 직후 통과했으나 다시 틀림 → 설명 방식 변경. 그래프는 학생 선호 2순위. 수치 예시를 곁들이고 말로 설명시키기·재확인 추가. 수학 기말 12/23까지 8일."
+      },
+      "decision": "approved",
+      "reason": ""
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-13T19:49:47+09:00",
+      "type": "panel_decision",
+      "trigger": 1,
+      "panel_id": "Q-1",
+      "choice": "B",
+      "reason": "예시 방식으로 복습 후 직후 통과했으나 다시 틀림 → 설명 방식 변경. 그래프는 학생 선호 2순위. 수치 예시를 곁들이고 말로 설명시키기·재확인 추가. 수학 기말 12/23까지 8일.",
+      "adoption": {
+        "Claude (API)": "adopted",
+        "ChatGPT 앱": "adopted",
+        "Muse 앱": "partial",
+        "Grok 앱": "not"
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-13T19:49:47+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "decide_opinion",
+      "args": {
+        "panel_id": "Q-1",
+        "choice": "B",
+        "options": {
+          "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+          "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+        },
+        "reason": "예시 방식으로 복습 후 직후 통과했으나 다시 틀림 → 설명 방식 변경. 그래프는 학생 선호 2순위. 수치 예시를 곁들이고 말로 설명시키기·재확인 추가. 수학 기말 12/23까지 8일."
+      },
+      "result": {
+        "decided": true,
+        "choice": "B",
+        "adoption": {
+          "Claude (API)": "adopted",
+          "ChatGPT 앱": "adopted",
+          "Muse 앱": "partial",
+          "Grok 앱": "not"
+        }
+      },
+      "ok": true
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-13T19:49:50+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "record_decision",
+      "args": {
+        "student": "학생B",
+        "action": "adopt",
+        "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 이번 이벤트에서 채점지 근거 없어 준비하지 않음.",
+        "evidence": [],
+        "sheet_file": "",
+        "concepts": [
+          "일차함수 기울기"
+        ],
+        "problem_ids": [],
+        "method": "그림(그래프) + 수치 예시",
+        "plan_file": "",
+        "proposal_id": "Q-1"
+      },
+      "result": {
+        "error": "KeyError: 'unknown proposal id: Q-1'"
+      },
+      "ok": false
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-13T19:49:52+09:00",
+      "type": "decision",
+      "trigger": 1,
+      "student": "학생B",
+      "action": "adopt",
+      "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 채점지 근거 없어 준비하지 않음.",
+      "evidence": [],
+      "proposal_id": ""
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-13T19:49:52+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "record_decision",
+      "args": {
+        "student": "학생B",
+        "action": "adopt",
+        "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 채점지 근거 없어 준비하지 않음.",
+        "evidence": [],
+        "sheet_file": "",
+        "concepts": [
+          "일차함수 기울기"
+        ],
+        "problem_ids": [],
+        "method": "그림(그래프) + 수치 예시",
+        "plan_file": "",
+        "proposal_id": ""
+      },
+      "result": {
+        "recorded": true
+      },
+      "ok": true
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-13T19:49:59+09:00",
+      "type": "trigger_result",
+      "trigger": 1,
+      "outcome": "acted",
+      "report": "개입 없음 대신 의견 수렴만 처리했습니다. 선생님이 **B안(그래프로 다시 설명한 뒤 퀴즈)**을 채택했고, 기록은 `adopt`로 남겼습니다.\n\n- **판단 근거:** 12/07에 예시 방식으로 복습해 그 자리에서는 통과했지만 다시 틀렸습니다. 개념 이해가 자리 잡지 못한 것으로 보여, 난이도가 아니라 설명 방식을 바꿉니다. 그래프(그림)는 학생B의 선호 2순위입니다.\n- **AI 비서 의견:** Claude와 ChatGPT는 B안, Muse는 두 안을 섞은 구성이었고, Grok은 3분 안에 답하지 못했습니다. 종합의견도 B안입니다. 비서 통계에는 Claude와 ChatGPT 채택, Muse 부분 채택, Grok 미채택으로 남았습니다.\n- **운영 제안:**\n  - 그래프 설명에 수치 예시를 곁들입니다.\n  - 학생이 기울기의 의미를 말로 설명하게 합니다.\n  - 그래프 읽기, 두 점으로 구하기, 식에서 찾기 유형으로 10문제 이내로 풉니다.\n  - 12/17이나 12/19경 짧게 재확인합니다. 수학 기말이 12/23이라 8일이 남았습니다.\n- **하지 않은 일:**\n  - 캘린더 일정과 워크시트는 만들지 않았습니다. 이번 요청은 방식에 대한 질문이었고 새 채점지도 없었습니다.\n  - 학부모 문자는 준비하지 않았습니다. 이번에 틀린 문항을 확인할 채점지가 없었습니다.\n- **참고:** 처음 `record_decision`에 패널 ID(Q-1)를 제안 ID로 넣었다가 오류가 나서, ID 없이 다시 기록했습니다.\n- **비서 응답 기록:** `out\\real2\\assistants.md`\n\n원하시면 12/16~12/19 빈 시간(12/16·12/17 19:00, 12/18 18:00, 12/19 10:00 중)으로 복습 시간과 워크시트를 이어서 준비하겠습니다."
+    }
+  ],
+  "messages": [
+    {
+      "trigger": 1,
+      "messages": [
+        {
+          "role": "user",
+          "text": "<event>{\"type\": \"ask_opinions\", \"at\": \"2026-12-15T20:00\", \"student\": \"학생B\", \"concept\": \"일차함수 기울기\", \"category\": \"복습 방식\", \"question\": \"학생B가 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?\", \"options\": {\"A\": \"지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기\", \"B\": \"그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제\"}, \"note\": \"선생님이 직접 묻는 질문 (가상)\"}</event>\n<profile>{\"_notice\": \"모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.\", \"user\": {\"role\": \"학원 강사 (가상)\", \"target\": \"담당 학생 학생A~학생E\", \"goal\": \"학교 시험 전에 학생마다 약한 개념을 바로잡는다\"}, \"preferences\": {\"student_styles\": {\"학생A\": [\"예시\", \"단계별\", \"그림\"], \"학생B\": [\"예시\", \"그림\", \"단계별\"], \"학생C\": [\"단계별\", \"예시\", \"그림\"], \"학생D\": [\"예시\", \"단계별\", \"그림\"], \"학생E\": [\"단계별\", \"예시\", \"그림\"]}, \"max_review_problems\": 10, \"session_minutes\": 60, \"no_session_days\": [\"일\"], \"contact_parents\": \"repeated_only\", \"contact_parents_note\": \"같은 개념을 복습 후에도 다시 틀리는 등 반복될 때만 학부모에게 연락\", \"notes\": \"실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터.\"}}</profile>\n지금 시각: 2026-12-15T20:00. 이 이벤트를 보고 개입할 이유가 있는지 판단하고, 있으면 다음 단계를 준비해 줘."
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "get_previous_state",
+              "args": {
+                "student": "학생B"
+              }
+            },
+            {
+              "name": "get_learning_history",
+              "args": {
+                "student": "학생B"
+              }
+            },
+            {
+              "name": "read_calendar",
+              "args": {
+                "date_from": "2026-12-15",
+                "date_to": "2026-12-31"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_previous_state",
+          "status": "success",
+          "text": "{\"processed_sheets\": [], \"proposals\": [], \"messages_prepared\": [], \"regrades\": [], \"exam_overrides\": {}, \"recent_decisions\": [], \"assistant_panels\": [], \"assistant_stats\": {}}"
+        },
+        {
+          "role": "tool",
+          "name": "get_learning_history",
+          "status": "success",
+          "text": "{\"student\": \"학생B\", \"grade\": \"중3\", \"subject\": \"수학\", \"parent_label\": \"학생B 학부모\", \"concepts\": {\"일차함수 기울기\": {\"wrong_before\": 4, \"resolved\": true, \"tried_styles\": [{\"style\": \"예시\", \"date\": \"2026-12-07\", \"result\": \"복습 직후 확인 문제 통과\"}], \"last_wrong\": \"2026-12-05\"}, \"연립방정식 활용\": {\"wrong_before\": 1, \"resolved\": true, \"tried_styles\": [], \"last_wrong\": \"2026-11-10\"}}}"
+        },
+        {
+          "role": "tool",
+          "name": "read_calendar",
+          "status": "success",
+          "text": "{\"source\": \"data/calendar.json (가상 데이터)\", \"owner_busy\": [{\"start\": \"2026-12-16T18:00\", \"end\": \"2026-12-16T21:00\", \"title\": \"학부모 설명회 (가상)\"}, {\"start\": \"2026-12-17T18:30\", \"end\": \"2026-12-17T21:00\", \"title\": \"강사 회의 (가상)\"}, {\"start\": \"2026-12-18T17:00\", \"end\": \"2026-12-18T22:00\", \"title\": \"기말 직전 특강 (가상)\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T21:00\", \"title\": \"정규 수업 (가상)\"}], \"session_slots\": [{\"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-16T19:00\", \"end\": \"2026-12-16T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-17T19:00\", \"end\": \"2026-12-17T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-18T18:00\", \"end\": \"2026-12-18T19:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-19T10:00\", \"end\": \"2026-12-19T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-21T19:00\", \"end\": \"2026-12-21T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-22T19:00\", \"end\": \"2026-12-22T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-23T19:00\", \"end\": \"2026-12-23T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-26T10:00\", \"end\": \"2026-12-26T11:00\", \"room\": \"자습실 1\"}], \"codi_sessions\": [], \"exams\": [{\"subject\": \"영어\", \"date\": \"2026-12-28\", \"label\": \"기말고사 영어 (가상 학교)\"}, {\"subject\": \"수학\", \"date\": \"2026-12-23\", \"label\": \"기말고사 수학 (가상 학교)\"}]}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "ask_assistants",
+              "args": {
+                "question": "이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?",
+                "options": {
+                  "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+                  "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+                },
+                "context": "일차함수 기울기: 과거 4회 오답, 12/07 예시 방식으로 복습해 직후 확인 문제는 통과했으나 이후 다시 틀림(개념 오해 가능성). 학생 설명 선호 순서: 예시 > 그림 > 단계별. 수학 기말고사 12/23, 오늘 12/15로 8일 남음. 복습 문제 상한 10개, 세션 60분.",
+                "category": "복습 방식",
+                "student": "학생B"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "ask_assistants",
+          "status": "success",
+          "text": "{\"panel_id\": \"Q-1\", \"question_sent\": \"이 학생(중3)이 일차함수 기울기를 복습한 뒤에도 다시 틀렸습니다. 다음 복습을 A안과 B안 중 어느 쪽으로 하는 게 나을까요?\", \"sent_to\": [\"Claude (API)\", \"ChatGPT 앱\", \"Muse 앱\", \"Grok 앱\"], \"answers\": [{\"order\": 1, \"label\": \"Claude (API)\", \"seconds\": 3, \"text\": \"**B안을 추천합니다.**\\n\\n1. 예시 방식으로 복습했는데도 직후 통과 뒤 다시 틀렸다면, 풀이 절차만 따라 한 것이고 개념 이해(기울기 = y 변화량/x 변화량, 그래프에서 증가·감소 의미)는 자리 잡지 못했을 가능성이 큽니다.\\n2. 그래프는 기울기의 의미를 눈으로 확인하게 해 오해를 바로잡기에 좋고, 학생의 두 번째 선호이기도 합니다.\\n3. 다만 퀴즈 3문제는 부족하니, 60분 안에서 설명 후 \\\"왜 그렇게 되는지\\\" 말로 설명시키기와 서로 다른 유형(그래프 읽기, 두 점으로 구하기, 식 변형) 10문제까지 늘리고, 며칠 뒤(12/19경) 한 번 더 점검하세요.\"}, {\"order\": 2, \"label\": \"ChatGPT 앱\", \"seconds\": 36, \"text\": \"학생이 예시 설명을 가장 선호하므로, B안을 이렇게 운영하면 좋겠습니다.\"}, {\"order\": 3, \"label\": \"Muse 앱\", \"seconds\": 40, \"text\": \"구성은 퀴즈 3문제(그래프에서 읽기, 두 점으로 구하기, 식에서 찾기) + 틀린 문제 재풀이 + 간격 확인 1문제로 60분·10문제 상한 안에 들어갑니다. 12/15 기준 기말까지 8일이면 간격 확인을 이틀 간격으로 두 번 넣을 수 있어요.\"}], \"status_line\": \"[60초] 3/4 도착 · 대기 중: Grok 앱\", \"timed_out\": [\"Grok 앱\"], \"failed\": [], \"synthesis\": {\"conclusion\": \"세 비서 모두 B안(그래프로 개념을 다시 설명한 뒤 퀴즈) 쪽입니다. 다만 퀴즈 3문제만으로 끝내지 말고, 개념을 말로 설명시키는 단계와 간격을 둔 재확인을 더하는 것이 좋습니다.\", \"common\": [\"다음 복습의 중심은 B안(그래프 설명 + 퀴즈)입니다. 비서 중 A안을 고른 곳은 없습니다.\", \"퀴즈는 그래프 읽기, 두 점으로 기울기 구하기, 식에서 기울기 찾기처럼 유형을 나누자는 방향이 같습니다(Claude, Muse).\", \"며칠 간격을 둔 재확인을 넣자는 점도 같습니다(Claude는 12/19경, Muse는 이틀 간격).\", \"60분 세션과 문제 10개 상한 안에서 운영할 수 있다고 봅니다.\"], \"differences\": [\"Claude (API): 'B안 추천'을 분명히 밝혔습니다. 근거는 예시 복습 뒤 직후 통과했다가 다시 틀렸으니 개념 이해가 부족하다는 점입니다. 퀴즈를 3문제에서 10문제로 늘리고 '왜 그런지' 말로 설명시키자고 했습니다.\", \"ChatGPT 앱: 'B안을 이렇게 운영하자'고 했으나 실제 운영 방법은 없습니다. 이유로 든 '예시 선호'는 B안과 직접 이어지지 않아 근거가 약합니다.\", \"Muse 앱: A와 B를 직접 고르지 않았습니다. 퀴즈 3문제(B 요소)에 틀린 문제 재풀이(A 요소)와 간격 확인 1문제를 합친 혼합 구성이라 mixed로 분류했습니다. 12/23까지 이틀 간격 확인을 두 번 넣자고 했습니다.\", \"Claude는 재확인 1회(12/19경), Muse는 2회를 제안해 횟수가 다릅니다.\"], \"recommendation\": \"B안으로 진행하되, 그래프 설명에 구체적인 수치 예시를 곁들여 학생이 선호하는 예시 방식을 살리세요. 학생에게 기울기의 의미를 말로 설명시키고, 유형이 다른 문제를 10문제 이내로 풀리세요. 12/17과 12/19경에 짧은 재확인을 넣으면 기말(12/23) 전에 이해가 자리 잡았는지 볼 수 있습니다.\", \"evidence\": [\"Claude: 예시 복습 후 직후 통과했지만 다시 틀린 것은 절차만 따라 한 것이어서 개념 이해가 부족할 가능성이 크므로 B안을 추천함\", \"Claude: 그래프는 기울기의 의미를 눈으로 확인시켜 오해를 바로잡기 좋고 학생의 두 번째 선호이기도 함\", \"Claude: 퀴즈 3문제는 부족하니 설명 후 말로 설명시키기와 다양한 유형 10문제까지 늘리고 12/19경 재점검할 것\", \"ChatGPT: 학생이 예시 설명을 선호하므로 B안을 이렇게 운영하자고 했으나 구체적 방법은 없음\", \"Muse: 퀴즈 3문제(그래프 읽기, 두 점으로 구하기, 식에서 찾기), 틀린 문제 재풀이, 간격 확인 1문제로 60분·10문제 상한 안에 구성 가능\", \"Muse: 12/15 기준 기말까지 8일이라 이틀 간격 확인을 두 번 넣을 수 있음\"], \"stances\": {\"claude_api\": \"B\", \"chatgpt_app\": \"B\", \"muse_app\": \"mixed\"}, \"recommended\": \"B\", \"method\": \"model:claude-sonnet-5-5\"}, \"recommended\": \"B\", \"options\": {\"A\": \"지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기\", \"B\": \"그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제\"}, \"files\": {\"md\": \"out\\\\real2\\\\assistants.md\", \"json\": \"out\\\\real2\\\\assistants.json\", \"timing\": \"out\\\\real2\\\\howto_timing.md\"}, \"virtual_time\": false}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "decide_opinion",
+              "args": {
+                "panel_id": "Q-1",
+                "choice": "B",
+                "options": {
+                  "A": "지난번처럼 예시로 설명하고 틀린 문제를 다시 풀기",
+                  "B": "그래프(그림)로 개념을 다시 설명한 뒤 짧은 퀴즈 3문제"
+                },
+                "reason": "예시 방식으로 복습 후 직후 통과했으나 다시 틀림 → 설명 방식 변경. 그래프는 학생 선호 2순위. 수치 예시를 곁들이고 말로 설명시키기·재확인 추가. 수학 기말 12/23까지 8일."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "decide_opinion",
+          "status": "success",
+          "text": "{\"decided\": true, \"choice\": \"B\", \"adoption\": {\"Claude (API)\": \"adopted\", \"ChatGPT 앱\": \"adopted\", \"Muse 앱\": \"partial\", \"Grok 앱\": \"not\"}}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "record_decision",
+              "args": {
+                "student": "학생B",
+                "action": "adopt",
+                "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 이번 이벤트에서 채점지 근거 없어 준비하지 않음.",
+                "concepts": [
+                  "일차함수 기울기"
+                ],
+                "method": "그림(그래프) + 수치 예시",
+                "proposal_id": "Q-1"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "record_decision",
+          "status": "success",
+          "text": "{\"error\": \"KeyError: 'unknown proposal id: Q-1'\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "record_decision",
+              "args": {
+                "student": "학생B",
+                "action": "adopt",
+                "reason": "선생님이 B안(그래프 설명 + 퀴즈) 채택. 예시 방식 복습(12/07) 후 재오답이라 설명 방식을 그림으로 변경. 수치 예시를 곁들이고 말로 설명시키기, 12/19경 재확인 권장. 수학 기말 12/23. 학부모 연락은 채점지 근거 없어 준비하지 않음.",
+                "concepts": [
+                  "일차함수 기울기"
+                ],
+                "method": "그림(그래프) + 수치 예시"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "record_decision",
+          "status": "success",
+          "text": "{\"recorded\": true}"
+        },
+        {
+          "role": "assistant",
+          "text": "개입 없음 대신 의견 수렴만 처리했습니다. 선생님이 **B안(그래프로 다시 설명한 뒤 퀴즈)**을 채택했고, 기록은 `adopt`로 남겼습니다.\n\n- **판단 근거:** 12/07에 예시 방식으로 복습해 그 자리에서는 통과했지만 다시 틀렸습니다. 개념 이해가 자리 잡지 못한 것으로 보여, 난이도가 아니라 설명 방식을 바꿉니다. 그래프(그림)는 학생B의 선호 2순위입니다.\n- **AI 비서 의견:** Claude와 ChatGPT는 B안, Muse는 두 안을 섞은 구성이었고, Grok은 3분 안에 답하지 못했습니다. 종합의견도 B안입니다. 비서 통계에는 Claude와 ChatGPT 채택, Muse 부분 채택, Grok 미채택으로 남았습니다.\n- **운영 제안:**\n  - 그래프 설명에 수치 예시를 곁들입니다.\n  - 학생이 기울기의 의미를 말로 설명하게 합니다.\n  - 그래프 읽기, 두 점으로 구하기, 식에서 찾기 유형으로 10문제 이내로 풉니다.\n  - 12/17이나 12/19경 짧게 재확인합니다. 수학 기말이 12/23이라 8일이 남았습니다.\n- **하지 않은 일:**\n  - 캘린더 일정과 워크시트는 만들지 않았습니다. 이번 요청은 방식에 대한 질문이었고 새 채점지도 없었습니다.\n  - 학부모 문자는 준비하지 않았습니다. 이번에 틀린 문항을 확인할 채점지가 없었습니다.\n- **참고:** 처음 `record_decision`에 패널 ID(Q-1)를 제안 ID로 넣었다가 오류가 나서, ID 없이 다시 기록했습니다.\n- **비서 응답 기록:** `out\\real2\\assistants.md`\n\n원하시면 12/16~12/19 빈 시간(12/16·12/17 19:00, 12/18 18:00, 12/19 10:00 중)으로 복습 시간과 워크시트를 이어서 준비하겠습니다."
+        }
+      ]
+    }
+  ]
+}

@@ -264,6 +264,51 @@ adb 가 한글을 입력하지 못해 「보내지 못함」으로 표시되고 
 
 ## 7. 실행
 
+### 심사위원 재현 경로 (키 1개, 휴대폰 없이 — 실제 Claude + 가상 휴대폰)
+
+새 폴더에 소스 ZIP을 풀고 시작합니다. 노트북 전용 비서 목록 `data/assistants.local.json`은 들어 있지 않아야 합니다(ZIP에는 없음). Windows는 긴 경로 오류를 피하려고 짧은 경로(예: `C:\codi`)에 푸세요.
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m pytest -q                      # 모두 통과
+copy .env.example .env                   # .env 에 ANTHROPIC_API_KEY 만 채움
+python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-phone --auto-approve
+```
+
+**macOS · Linux (bash)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest -q                      # 모두 통과
+cp .env.example .env                     # .env 에 ANTHROPIC_API_KEY 만 채움
+python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-phone --auto-approve
+```
+
+**개인화 확인** — 같은 이벤트 파일을 기본 설정과 바꾼 설정으로 한 번씩 돌립니다(두 OS 같은 명령).
+
+```bash
+python -m codi_demo watch --events data/events/1_normal.jsonl --fake-phone --auto-approve                                   # 기본 profile.json
+python -m codi_demo watch --events data/events/1_normal.jsonl --fake-phone --auto-approve --profile data/profile_alt.json    # 바꾼 설정
+```
+
+| 케이스 | 명령에 붙일 것 | 기대 결과 (제출 기록 `runs/examples_real/`) |
+|---|---|---|
+| 4 채점 정정 → 철회 | `--auto-approve` | 1회차 제안·일정 추가 → 정정 후 `withdraw` + 일정 삭제 승인 (`*_regrade4.json`) |
+| 1 기본 | `--auto-approve` | 개념 오해 2건 → 복습 제안·일정(예시 방식, 6문제), 21시 점검은 침묵 |
+| 6 선호 변경 (`6_preference_change.jsonl`은 `1_normal.jsonl`과 같은 내용) | `--auto-approve --profile data/profile_alt.json` | 같은 채점지인데 그림 방식·5문제 + 학부모 문자 준비(보내지 않음) |
+| 3 중복 | `--auto-approve` | 같은 채점지 재업로드 → `no_action` (중복 개입 없음) |
+| 8 이미 해결 | `--auto-approve` | 해결된 개념의 계산 실수 → 침묵(메모만 남김, `light_note`) |
+| 5 거절 → 보류 | `--auto-reject "다음 주 수업에서 직접 다룸"` | 일정 추가 거절 → 보류 기록, 21시 점검에서 다시 제안하지 않음 |
+
+실제 모델이라 문구·시간 선택은 실행마다 조금 다를 수 있지만, 위 행동(개입/침묵/철회/보류)은 같아야 합니다.
+
+
 ```bash
 python -m codi_demo watch --events data/events/1_normal.jsonl              # 대화형 승인 (도구 이름·인자 표시, y/n + 보류 사유)
 python -m codi_demo watch --events data/events/1_normal.jsonl --auto-approve
@@ -347,8 +392,8 @@ given/when/then 구조. 가짜 모델 + 가짜 폰으로 실제 Deep Agent 그�
 - ADB 백엔드는 캘린더 일정 **삭제를 자동화하지 않습니다**. 승인 후에도 "선생님이 캘린더 앱에서 직접 삭제"로 기록하고 멈춥니다 (가짜 폰에서는 실제로 삭제).
 - 채점지는 가상 JSON 입니다. 사진 채점지 인식은 범위 밖입니다.
 - 상태 저장소는 로컬 JSON 하나이며 동시 실행을 고려하지 않습니다.
-- 실제 기기·에뮬레이터 동작은 이 저장소를 만든 환경에서 검증하지 못했습니다 (adb 경로는 가짜 adb 로 단위 테스트). 캘린더/메시지 앱 화면 구조는 제조사·버전마다 달라, 계정 선택 화면을 못 찾으면 저장하지 않고 멈춥니다.
-- LangSmith 전송은 키가 없는 이 환경에서 확인하지 못했습니다 (환경변수만으로 LangChain 이 켜는 표준 방식, 실행 이름·태그·메타데이터는 코드에서 지정).
+- 실제 휴대폰은 갤럭시 폴드 한 대에서 AI 앱 질문 보내기(`ask_assistants`)만 검증했습니다(`*_real2.json`). 캘린더 추가·삭제는 가상 휴대폰으로 시연합니다. 앱 화면 구조는 제조사·버전마다 달라, 휴대폰 앱 답은 화면에 보이는 부분만 읽히거나 시간 초과가 날 수 있습니다.
+- LangSmith 추적은 제출 기록 실행에서 확인했습니다(프로젝트 `codi-demo`). 공개 링크는 제공하지 않으며, 키를 넣고 실행하면 같은 단계가 기록됩니다.
 
 ---
 
