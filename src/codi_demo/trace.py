@@ -49,6 +49,7 @@ def serialize_message(msg: BaseMessage) -> dict[str, Any]:
 
 
 PHONE_WRITES = ("add_calendar_event", "remove_calendar_event", "prepare_message")
+EXTERNAL_ACTIONS = PHONE_WRITES + ("ask_assistants",)
 
 
 class RunTrace:
@@ -79,7 +80,7 @@ class RunTrace:
 
     def end_trigger(self, report: str) -> None:
         mine = [e for e in self.events if e.get("trigger") == self.trigger]
-        acted = any(e["type"] in ("approval",) or (e["type"] == "tool_call" and e["tool"] in PHONE_WRITES)
+        acted = any(e["type"] in ("approval",) or (e["type"] == "tool_call" and e["tool"] in EXTERNAL_ACTIONS)
                     or (e["type"] == "tool_call" and e["tool"] == "write_review_plan") for e in mine)
         self._event("trigger_result", outcome="acted" if acted else "silent", report=report)
 
@@ -100,6 +101,10 @@ class RunTrace:
 
     def record_subagent(self, subagent: str, brief: str, result: str) -> None:
         self._event("subagent", subagent=subagent, brief=brief, result=result)
+
+    def record_panel(self, kind: str, **data: Any) -> None:
+        """Asking assistants: arrival order, timings (1st vs later runs), the teacher's decision."""
+        self._event(kind, **data)
 
     def note(self, text: str, **data: Any) -> None:
         self._event("note", text=text, **data)
@@ -123,7 +128,7 @@ class RunTrace:
             cur = per[-1]
             if ev["type"] == "decision":
                 cur["decisions"].append({k: ev[k] for k in ("student", "action", "reason", "proposal_id")})
-            elif ev["type"] == "tool_call" and ev["tool"] in PHONE_WRITES:
+            elif ev["type"] == "tool_call" and ev["tool"] in EXTERNAL_ACTIONS:
                 ok = ev["ok"] and ev["result"].get("saved", True) is not False \
                     and ev["result"].get("removed", True) is not False
                 (cur["actions_done"] if ok else cur["actions_held"]).append(

@@ -66,6 +66,7 @@ flowchart LR
 | `src/codi_demo/redact.py` | 화면 읽기 가림 |
 | `src/codi_demo/trace.py` | 실행 로그 JSON (이벤트별로 입력·근거·도구 호출·승인·결과 묶음) |
 | `src/codi_demo/fake_model.py` | 키 없이 체험용 **스크립트 가짜 모델 (LLM 아님)** |
+| `src/codi_demo/assistants/` | 여러 AI 비서에게 묻기: 설정(+로컬 덮어쓰기), Claude API·휴대폰 앱·가짜 백엔드, 도착 순서 패널, 종합의견, 빨리 익히기 기억 |
 
 ## 4. Deep Agents 가 수행하는 단계
 
@@ -96,7 +97,7 @@ flowchart LR
 ## 기존 자산과 새로 구현한 범위
 
 - **기존 자산**: 운영 중인 서비스의 코드·데이터는 **하나도 쓰지 않았습니다**. 오픈소스 `deepagents`·LangChain·LangGraph, Android `adb`·`uiautomator`, 휴대폰의 기본 캘린더/메시지 앱만 사용합니다.
-- **새로 구현**: 이 저장소의 데모 코드 전부 — 이벤트 리플레이, 상태 저장소, 도구 10+1개, 승인 루프, 실행 로그, 화면 가림, 가짜/ADB 휴대폰 드라이버, 스크립트 가짜 모델, 가상 데이터, 테스트.
+- **새로 구현**: 이 저장소의 데모 코드 전부 — 이벤트 리플레이, 상태 저장소, 도구 12+1개, 승인 루프, 여러 AI 비서 패널·빨리 익히기 기억, 실행 로그, 화면 가림, 가짜/ADB 휴대폰 드라이버, 스크립트 가짜 모델, 가상 데이터, 테스트.
 
 ## 케이스 (녹화 스크립트 `scripts/record_runs.sh`)
 
@@ -111,8 +112,39 @@ flowchart LR
 | 7 | 시험 날짜 변경 | 학생A 채점지 → 영어 시험 12/18로 앞당김 | 복습이 시험 뒤가 됨 → 새 시간(12/15) 추가 + 옛 일정 삭제, 둘 다 승인 |
 | 8 | 해결된 개념 | 학생E 채점지(해결된 개념의 계산 실수뿐) → 21시 | **둘 다 침묵** |
 | 9 | 화면 읽기 재시도 | 1과 같음, 첫 화면 읽기를 비움 | 다시 읽고 계속 (로그에 `fault_injection`) |
+| 10 | 여러 AI 비서에게 묻기 (1회차) | `9_ask_assistants.jsonl` (`ask_opinions`) | 승인 카드 → 도착 순서·초 → 종합의견 → 선생님 결정. 앱 다루는 법을 화면에서 찾아 기억 |
+| 11 | 같은 질문 (2회차) | 같음, 같은 기억 파일 | 익힌 방법으로 바로 보냄 → `howto_timing.md` 에 1회차 vs 2회차 |
 
 영상 흐름 제안: 사용자·문제(이 표 1) → 케이스 1 정상 실행 → 케이스 3(중복)·4(정정)·5(거절) 중 하나 → 결과 문서와 로그.
+
+## 5-1. 여러 AI 비서에게 묻고 종합하기 (`ask_assistants`)
+
+선생님이 「학생B 기울기 복습, A안 vs B안?」처럼 물으면(이벤트 `ask_opinions`) 코디가 학습 기록·선호로 맥락을 붙여
+**여러 AI 비서**(Claude API + 휴대폰의 비서 앱들)에게 같은 질문을 보내고, **도착한 순서대로 걸린 초와 함께** 보여 준 뒤
+**종합의견**(결론→공통→차이→추천→근거, 누가 무슨 말을 했는지 표시)을 내고, **결정은 선생님이** 합니다.
+
+- **승인 먼저**: `ask_assistants` 는 `interrupt_on` 으로 멈춥니다. 카드에 **나갈 문장 그대로**(학생 이름은 「이 학생」, 번호 가림)와 받는 비서가 나오고, 승인 전에는 아무것도 보내지 않습니다. 거절하면 아무 곳에도 보내지 않습니다.
+- **AI에게만**: 설정에 있는 AI 앱 패키지에만 보내며, 메신저·문자 앱 패키지는 설정 단계에서 거부합니다. 사람에게는 보내지 않습니다.
+- **시간 표시**: 답이 올 때마다 `1. ChatGPT 앱 — 35초` + 짧은 답, 기다리는 비서는 한 줄. 60초에 상태 한 줄, 3분이면 그만 기다리고 받은 답으로 종합합니다. 결과: `out/<케이스>/assistants.md`, `assistants.json`.
+- **결정**: `decide_opinion` (승인 카드에서 `y`=추천안, `A`/`B`/`mixed`=직접 선택, `n`=모두 거절) → `record_decision(adopt|decline)`. 비서별 통계(걸린 초, 답했는지, 채택/부분/미채택, 분류)가 상태에 저장되고 `get_previous_state` 로 다음 판단에 쓰입니다.
+- **빨리 익히기**: 휴대폰 앱마다 입력칸·보내기 버튼·답 위치·통하는 실행 방법(공유 텍스트 / 실행 후 입력)을 처음에 `uiautomator` 화면에서 찾아 `state/howto_memory.json` (기기+앱별, git 제외, 시리얼은 해시로만)에 저장합니다. 다음부터는 찾기 없이 바로 실행하고, 기억한 위치가 안 맞으면 한 번만 다시 찾아 고칩니다. 실행마다 걸린 시간을 남겨 `out/<케이스>/howto_timing.md` 와 LangSmith 메타데이터(`codi_dispatch`, `codi_howto_timing`)에 1회차 vs 이후를 보여 줍니다. 앱별 코드는 없습니다 — 설정에 넣은 어떤 앱이든 같은 방법으로 익힙니다.
+
+```bash
+# 가짜 실행 (키·폰 없이, 가상 시간): 두 번 돌려 빨라지는 것 확인
+python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --fake-model --fake-phone --case ask1 --reset-howto
+python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --fake-model --fake-phone --case ask2
+# 실제 실행 (Claude 키 + 폰, 승인 카드에서 y):
+python -m codi_demo watch --events data/events/9_ask_assistants.jsonl --allow-real-device
+```
+
+**노트북에서만 쓸 비서 앱 추가** (공개 전 앱 이름이 저장소에 들어가지 않게): `data/assistants.local.example.json` 을
+`data/assistants.local.json` 으로 복사해 `id`, `label`(표시 이름), `backend: "phone_app"`, `package`, `launch.method`, `category` 를 적습니다.
+이 파일은 git 에서 제외되며 `data/assistants.json` 위에 덮어씌워집니다(같은 id 는 덮어쓰기, 새 id 는 추가, `"enabled": false` 로 끄기).
+패키지 이름 찾기: Windows `adb shell pm list packages | findstr <단어>`, Mac `adb shell pm list packages | grep <단어>`.
+
+**한계**: 각 앱이 공유(SEND) 텍스트를 입력칸에 채우는지는 실제 폰에서 확인하지 못했습니다(`verified: false`). 텍스트를 받지 않는 앱은
+adb 가 한글을 입력하지 못해 「보내지 못함」으로 표시되고 나머지 비서는 계속 진행합니다. 답은 화면 글자를 두 번 연속 같게 읽으면 끝난 것으로 봅니다.
+가짜 실행의 답·시간·빨라진 배수는 시뮬레이션입니다(화면과 문서에 「가상 시간」 표시). 영상 대본: [`docs/VIDEO_SCENES.md`](docs/VIDEO_SCENES.md).
 
 ## 6. 설치 — Windows 노트북 (Android Studio 없이)
 
@@ -223,7 +255,7 @@ python -m codi_demo watch --events data/events/1_normal.jsonl --fake-model --fak
 옵션: `--case 이름`, `--profile 파일`, `--state 파일`(기본 `state/<케이스>.json`, 실행마다 새로 시작), `--keep-state`(이전 상태 이어서 —
 같은 채점지를 다시 넣으면 침묵), `--out-dir`(기본 `out/<케이스>`), `--model`, `--runs-dir`, `--allow-real-device`, `--inject-empty-first-read`.
 
-**녹화** (9개 케이스):
+**녹화** (11개 케이스):
 ```bash
 scripts/record_runs.sh                       # 실제 모델 + 폰/에뮬레이터 → runs/, 문서는 runs/out/
 scripts/record_runs.sh --allow-real-device   # 본인 폰
@@ -278,6 +310,8 @@ Windows 는 Git Bash 에서 실행하세요. 실제 로그는 내용을 확인�
 | 모델에 학부모 번호를 주지 않음 (라벨만) | `data.py` | `test_learning_history_has_labels_but_no_phone_numbers` |
 | 채점지는 `data/` 안의 파일만 읽음 | `Workspace.resolve` | `test_sheet_outside_data_dir_is_refused` |
 | 가짜 데이터만 | `data/` | `test_sample_data_contains_only_fake_numbers` |
+| 비서 질문은 승인 후에만, 거절 시 아무것도 안 보냄 | `interrupt_on` `ask_assistants` | `test_question_needs_approval_before_any_dispatch`, `test_rejected_question_sends_nothing` |
+| 비서 질문은 AI 앱에만 (메신저 패키지 거부), 학생 이름·번호 가림 | `assistants/base.py`, `phone_app.AdbAssistantPhone`, `tools.prepare_question` | `test_config_refuses_messaging_app`, `test_adb_assistant_phone_only_targets_configured_ai_apps`, `test_prepare_question_masks_student_labels_and_numbers` |
 
 ## 10. 테스트
 
@@ -352,8 +386,20 @@ tools, approval loop, trace, redaction, phone drivers, scripted fake model, fake
 ## Cases
 1 normal · 2 same concept wrong again → method changed · 3 duplicate → silent · 4 regrade → withdraw + remove ·
 5 rejection → hold reason, not re-proposed · 6 preference change → different behaviour · 7 exam moved earlier →
-re-slot · 8 slip on resolved concept → silent · 9 screen-read retry. `FAKE=1 scripts/record_runs.sh` writes
+re-slot · 8 slip on resolved concept → silent · 9 screen-read retry · 10/11 ask several AI assistants (1st run learns
+how to drive each app, 2nd run is faster). `FAKE=1 scripts/record_runs.sh` writes
 `runs/examples_fake/` (scripted fake model, **not an LLM**); `scripts/record_runs.sh` uses Claude.
+
+## Asking several AI assistants
+Event `ask_opinions` (`data/events/9_ask_assistants.jsonl`): the approval-gated tool `ask_assistants` sends one
+(masked) question to Claude via the API and to assistant apps on the phone (SEND intent / deep link / launch-and-type,
+configured in `data/assistants.json`, plus an optional git-ignored `data/assistants.local.json` overlay for apps that
+must not appear in the repo). Answers are printed in arrival order with seconds; a status line at 60 s; a 3-minute
+cap; then a synthesis (conclusion → common → differences → recommendation → evidence). The teacher decides via the
+approval-gated `decide_opinion` (approve / pick another option / reject); per-assistant stats are saved. Locators for
+each app are discovered from `uiautomator dump` once and kept in `state/howto_memory.json`; later runs skip discovery
+(timings in `out/<case>/howto_timing.md` and LangSmith metadata). Whether each app accepts shared text was not verified
+on a real phone; adb cannot type Korean. Video shot list: `docs/VIDEO_SCENES.md`.
 
 ## Setup (Windows, no Android Studio)
 1. Python 3.11+, `python -m venv .venv`, `.venv\Scripts\Activate.ps1`, `pip install -e ".[dev]"`, `copy .env.example .env`.

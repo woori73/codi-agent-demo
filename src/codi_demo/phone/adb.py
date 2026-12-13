@@ -73,6 +73,7 @@ def parse_ui_dump(xml_text: str) -> list[UiNode]:
             class_name=el.get("class", ""),
             clickable=el.get("clickable", "false") == "true",
             bounds=parse_bounds(el.get("bounds", "")),
+            package=el.get("package", ""),
         ))
     return nodes
 

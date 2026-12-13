@@ -6,6 +6,7 @@ There is deliberately no tool that sends a message and none that deletes without
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -15,14 +16,18 @@ from langchain_core.tools import BaseTool, StructuredTool
 
 from .data import KST, REPO_ROOT, Workspace
 from .phone import PhoneDriver, require_fake_number
-from .redact import ScreenRedactor
+from .redact import ScreenRedactor, mask_numbers
 from .state import ACTIVE, StateStore
 from .trace import RunTrace
 
 READ_TOOLS = ("read_graded_sheet", "get_learning_history", "get_previous_state", "read_calendar",
               "read_phone_screen")
-APPROVAL_TOOLS = ("add_calendar_event", "remove_calendar_event", "prepare_message")
-ACTIONS = ("propose", "no_action", "light_note", "withdraw", "reslot", "keep")
+APPROVAL_TOOLS = ("add_calendar_event", "remove_calendar_event", "prepare_message", "ask_assistants",
+                  "decide_opinion")
+# decide_opinion: the teacher may approve the recommended option, pick another (edit) or reject all
+EDITABLE_APPROVAL_TOOLS = ("decide_opinion",)
+ACTIONS = ("propose", "no_action", "light_note", "withdraw", "reslot", "keep", "adopt", "decline")
+_PARTICLE = {"가": "이", "는": "은", "를": "을", "와": "과"}
 
 
 def parse_local_datetime(value: str) -> datetime:
@@ -55,6 +60,39 @@ class DemoContext:
     out_dir: Path = field(default_factory=lambda: REPO_ROOT / "out")
     now: str = ""  # time of the event being handled, 'YYYY-MM-DDTHH:MM'
     redactor: ScreenRedactor = field(default_factory=ScreenRedactor)
+    assistants: Any = None  # assistants.PanelRuntime; None = scripted fake runtime (virtual time)
+
+    def assistant_runtime(self) -> Any:
+        if self.assistants is None:
+            from .assistants import build_runtime
+
+            self.assistants = build_runtime(fake_answers=True, fake_phone=True)
+        return self.assistants
+
+
+def prepare_question(ws: Workspace, text: str) -> str:
+    """The exact text that leaves the machine: student labels become 「이 학생」 (particle fixed),
+    phone-number-like and long digit strings are masked."""
+    labels = sorted({s["label"] for s in ws.students["students"]}, key=len, reverse=True)
+    for label in labels:
+        text = re.sub(re.escape(label) + r"(\s*학부모)?(가|는|를|와|이|은|을|과|의)?",
+                      lambda m: ("이 학생" + (" 학부모" if m.group(1) else "")
+                                 + _PARTICLE.get(m.group(2) or "", m.group(2) or "")), text)
+    return mask_numbers(text.strip())
+
+
+def apply_panel_decision(ctx: "DemoContext", panel_id: str, choice: str | None, reason: str) -> list[dict[str, Any]]:
+    """Store the teacher's decision on a panel (per-assistant stats) and update out/assistants.*."""
+    from .assistants.panel import read_record, write_record
+
+    rows = ctx.state.record_panel_decision(panel_id, choice, reason, ctx.now)
+    record = read_record(ctx.out_dir, panel_id)
+    if record is not None:
+        record["decision"] = ctx.state.panel(panel_id)["decision"]
+        write_record(ctx.out_dir, record)
+    ctx.trace.record_panel("panel_decision", panel_id=panel_id, choice=choice or "", reason=reason,
+                           adoption={r["label"]: r["adoption"] for r in rows})
+    return rows
 
 
 def build_tools(ctx: DemoContext) -> list[BaseTool]:
@@ -248,8 +286,70 @@ def build_tools(ctx: DemoContext) -> list[BaseTool]:
                     "note": "작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다."}
         return run("prepare_message", args, _prepare)
 
+    # --- asking several AI assistants (approval required) -----------------------------
+    def ask_assistants(question: str, assistants: list[str] | None = None, options: dict[str, str] | None = None,
+                       category: str = "", student: str = "", context: str = "") -> str:
+        """Ask several personal AI assistants (Claude API and assistant apps on the phone) the same
+        question and collect their answers in arrival order (status at 60 s, stop at 3 minutes),
+        then a 종합의견 (결론→공통→차이→추천→근거). Requires the teacher's approval; nothing is
+        sent before it. Only AI assistants receive it, never people. `assistants`: ids from the
+        config (empty = all enabled). `options`: e.g. {"A": "...", "B": "..."}. `context`: short
+        non-personal context (student labels are replaced by 「이 학생」 before sending).
+        Returns panel_id, answers, synthesis and the recommended option."""
+        args = {"question": question, "assistants": assistants or [], "options": options or {},
+                "category": category, "student": student}
+
+        def _ask():
+            from .assistants import ask_panel
+
+            rt = ctx.assistant_runtime()
+            try:
+                specs = rt.config.resolve(assistants)
+            except KeyError as exc:
+                return {"error": f"{exc}; known: {[a.id for a in rt.config.assistants]}"}
+            if not specs:
+                return {"error": "no assistant is enabled in the config"}
+            q, extra = prepare_question(ws, question), prepare_question(ws, context)
+            panel = st.add_panel(student=student, category=category, question=q, options=options or {},
+                                 sent_to=[a.id for a in specs], sent_to_labels=[a.label for a in specs], at=ctx.now)
+            rec = ask_panel(rt, panel["id"], q, specs, options or {}, extra, ctx.out_dir)
+            syn = rec["synthesis"]
+            panel.update(answers=[{"id": a["id"], "label": a["label"], "seconds": a["seconds"]} for a in rec["answers"]],
+                         stances=syn.get("stances", {}), recommended=syn.get("recommended", ""),
+                         timed_out=[t["id"] for t in rec["timed_out"]])
+            st.save()
+            ctx.trace.record_panel("assistants_panel", panel_id=panel["id"], question=q,
+                                   arrival=[(a["label"], a["seconds"]) for a in rec["answers"]],
+                                   status_line=rec["status_line"], timed_out=rec["timed_out"], failed=rec["failed"],
+                                   dispatch=rec["dispatch"], howto_timing=rec["howto_timing"],
+                                   virtual_time=rec["virtual_time"])
+            return {"panel_id": panel["id"], "question_sent": q, "sent_to": rec["sent_to_labels"],
+                    "answers": [{k: a[k] for k in ("order", "label", "seconds")} | {"text": a["text"][:400]}
+                                for a in rec["answers"]],
+                    "status_line": rec["status_line"], "timed_out": [t["label"] for t in rec["timed_out"]],
+                    "failed": rec["failed"], "synthesis": syn, "recommended": syn.get("recommended", ""),
+                    "options": options or {}, "files": rec["files"], "virtual_time": rec["virtual_time"]}
+        return run("ask_assistants", args, _ask)
+
+    def decide_opinion(panel_id: str, choice: str, options: dict[str, str] | None = None, reason: str = "") -> str:
+        """Ask the teacher to decide after the 종합의견: put your recommended option in `choice`
+        (an option key or 'mixed') and the options in `options`. The teacher approves it, picks
+        another option, or rejects all. Records per-assistant stats (adopted / partial / not)."""
+        args = {"panel_id": panel_id, "choice": choice, "options": options or {}, "reason": reason}
+
+        def _decide():
+            panel = st.panel(panel_id)
+            valid = set(panel.get("options") or {}) | {"mixed"}
+            if choice not in valid:
+                return {"error": f"choice must be one of {sorted(valid)}"}
+            rows = apply_panel_decision(ctx, panel_id, choice, reason)
+            return {"decided": True, "choice": choice,
+                    "adoption": {r["label"]: r["adoption"] for r in rows}}
+        return run("decide_opinion", args, _decide)
+
     main = [read_graded_sheet, get_learning_history, get_previous_state, read_calendar, read_phone_screen,
-            write_review_plan, record_decision, add_calendar_event, remove_calendar_event, prepare_message]
+            write_review_plan, record_decision, add_calendar_event, remove_calendar_event, prepare_message,
+            ask_assistants, decide_opinion]
     return [StructuredTool.from_function(fn) for fn in main]
 
 

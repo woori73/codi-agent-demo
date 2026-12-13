@@ -1,0 +1,8 @@
+{
+  "_notice": "예시 파일입니다. data/assistants.local.json 으로 복사해 노트북에서만 쓰세요 (git 제외). id 가 같으면 그 항목을 덮어쓰고, 새 id 면 추가됩니다.",
+  "assistants": [
+    {"id": "my_new_app", "label": "새 비서 앱", "backend": "phone_app", "package": "com.example.newassistant",
+     "launch": {"method": "send_intent"}, "category": "공공 AI"},
+    {"id": "perplexity_app", "enabled": false}
+  ]
+}

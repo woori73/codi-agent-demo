@@ -56,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
                      help="fault injection: the first screen read returns nothing (retry demo)")
     run.add_argument("--model", default=None, help="Claude model id (default: CODI_MODEL or claude-sonnet-5-5)")
     run.add_argument("--runs-dir", default="runs", help="where run logs are written")
+    run.add_argument("--assistants-config", default=None,
+                     help="assistant list (default data/assistants.json + git-ignored data/assistants.local.json)")
+    run.add_argument("--howto-memory", default="state/howto_memory.json",
+                     help="learned how-to memory for assistant apps (kept across runs)")
+    run.add_argument("--reset-howto", action="store_true", help="forget learned how-to before this run")
     return parser
 
 
@@ -107,7 +112,17 @@ def cmd_watch(args: argparse.Namespace) -> int:
         "fault_injection": "first_screen_read_empty" if args.inject_empty_first_read else None,
         **langsmith_meta(),
     })
-    ctx = DemoContext(workspace, phone, trace, state, Path(args.out_dir or Path("out") / case))
+    from .assistants import build_runtime
+
+    inner = getattr(phone, "inner", phone)  # the assistants share the same (already checked) adb driver
+    runtime = build_runtime(args.assistants_config, fake_answers=args.fake_model, fake_phone=args.fake_phone,
+                            adb_driver=None if args.fake_phone else inner, memory_path=args.howto_memory,
+                            synth_model=None if args.fake_model else model)
+    if args.reset_howto:
+        runtime.memory.reset()
+    trace.meta.update({"assistants_config": runtime.config.sources, "howto_memory": Path(args.howto_memory).name,
+                       "assistants_time": "virtual (fake run)" if runtime.virtual_time else "real"})
+    ctx = DemoContext(workspace, phone, trace, state, Path(args.out_dir or Path("out") / case), assistants=runtime)
     agent = build_agent(model, ctx)
     exit_code = 0
     try:

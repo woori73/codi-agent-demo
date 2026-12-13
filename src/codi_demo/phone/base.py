@@ -40,6 +40,7 @@ class UiNode:
     class_name: str = ""
     clickable: bool = False
     bounds: tuple[int, int, int, int] = (0, 0, 0, 0)
+    package: str = ""
 
     @property
     def center(self) -> tuple[int, int]:

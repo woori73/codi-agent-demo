@@ -16,3 +16,6 @@ runs/*.json
 /state/
 /out/
 runs/out/
+
+# laptop-only assistant list (may name apps that are not public yet)
+data/assistants.local.json

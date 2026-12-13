@@ -41,7 +41,7 @@ def test_tool_set_has_no_send_tool(ctx):
     names = set(tools_by_name(ctx))
     assert names == {"read_graded_sheet", "get_learning_history", "get_previous_state", "read_calendar",
                      "read_phone_screen", "write_review_plan", "record_decision", "add_calendar_event",
-                     "remove_calendar_event", "prepare_message"}
+                     "remove_calendar_event", "prepare_message", "ask_assistants", "decide_opinion"}
     assert not any("send" in n for n in names)
 
 

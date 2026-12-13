@@ -31,9 +31,17 @@ Gen = Generator[Step, ToolMessage, None]
 
 
 def J(msg: ToolMessage) -> Any:
+    content = msg.content if isinstance(msg.content, str) else "".join(
+        b if isinstance(b, str) else b.get("text", "") for b in (msg.content or []))
     try:
-        return json.loads(msg.content)
+        return json.loads(content)
     except (TypeError, ValueError):
+        pass
+    # a reviewer-edited call: the middleware puts a notice before the tool's JSON
+    start = content.find("{", content.find("Tool response:") if "Tool response:" in content else 0)
+    try:
+        return json.loads(content[start:]) if start >= 0 else {}
+    except ValueError:
         return {}
 
 
@@ -357,6 +365,60 @@ def _check_flow(ev: dict[str, Any], profile: dict[str, Any], at: str) -> Gen:
     yield (f"개입 없음: {reason}", None, None)
 
 
+def _opinions_flow(ev: dict[str, Any], profile: dict[str, Any], at: str) -> Gen:
+    student = ev.get("student", "")
+    options = ev.get("options") or {}
+    prev = J((yield ("선생님이 여러 AI 비서의 의견을 물었습니다. 이전 기록과 비서 통계를 봅니다.", "get_previous_state",
+                     {"student": student})))
+    hist = J((yield (f"{student}의 학습 기록을 봅니다.", "get_learning_history", {"student": student}))) if student else {}
+    prefs = profile.get("preferences", {})
+    order = prefs.get("student_styles", {}).get(student, [])
+    concept = ev.get("concept", "")
+    h = hist.get("concepts", {}).get(concept, {})
+    tried = [f"{t['style']}({t['result']})" for t in h.get("tried_styles", [])]
+    context = (f"개념 '{concept}': 이전 오답 {h.get('wrong_before', 0)}회, 써 본 설명 방식 {tried or '없음'}, "
+               f"학생 선호 순서 {order}, 복습 문제 상한 {prefs.get('max_review_problems', 10)}개")
+    steps = ["맥락 확인 (학습 기록·선호)", "비서들에게 질문 (승인)", "도착 순서로 답 받기 · 종합의견", "선생님 결정 (승인)",
+             "결정 기록", "보고"]
+    yield ("비서들에게 물어볼 계획을 적습니다.", "write_todos", _todos(steps))
+    r = yield ("질문과 받을 비서를 보여 드리고 승인을 요청합니다 (승인 전에는 아무것도 보내지 않음).", "ask_assistants",
+               {"question": ev.get("question", ""), "options": options, "category": ev.get("category", ""),
+                "student": student, "context": context})
+    if (why := _rejected(r)) is not None:
+        yield (f"질문 보류: {why}", "record_decision",
+               {"student": student, "action": "decline", "reason": f"비서들에게 묻기 보류 — {why}"})
+        yield ("계획 항목을 정리합니다.", "write_todos", _todos(steps, done=True))
+        yield (_report(f"{student} 의견 묻기: 보내지 않음", [], [f"비서 질문 보류 — 보류 사유: {why} (아무것도 보내지 않음)"]),
+               None, None)
+        return
+    res = J(r)
+    if res.get("error"):
+        yield (f"비서들에게 묻지 못했습니다: {res['error']}", None, None)
+        return
+    syn = res.get("synthesis", {})
+    rec = res.get("recommended") or next(iter(options), "mixed")
+    arrival = ", ".join(f"{a['order']}. {a['label']} {a['seconds']}초" for a in res.get("answers", []))
+    d = yield (f"종합의견: {syn.get('conclusion', '')} → 선생님 결정을 요청합니다 (추천 {rec}).", "decide_opinion",
+               {"panel_id": res["panel_id"], "choice": rec, "options": options,
+                "reason": syn.get("recommendation", "")})
+    done = [f"도착 순서: {arrival}", f"종합의견: {syn.get('conclusion', '')}", f"문서: {res.get('files', {}).get('md', '')}"]
+    held = [f"시간 초과: {', '.join(res['timed_out'])}"] if res.get("timed_out") else []
+    if (why := _rejected(d)) is not None:
+        yield ("거절을 기록합니다.", "record_decision",
+               {"student": student, "action": "decline", "reason": f"종합의견 거절 — {why}",
+                "evidence": syn.get("evidence", [])})
+        held.append(f"어느 안도 채택하지 않음 — 사유: {why}")
+    else:
+        dec = J(d)
+        choice = dec.get("choice", rec)
+        yield (f"선생님이 {choice}을(를) 골랐습니다. 결정을 기록합니다.", "record_decision",
+               {"student": student, "action": "adopt", "reason": f"비서 의견 종합 후 선생님 선택: {choice} "
+                f"({options.get(choice, '두 안 병행')})", "evidence": syn.get("evidence", [])})
+        done.append(f"선생님 선택: {choice} · 비서별 반영 {dec.get('adoption', {})}")
+    yield ("계획 항목을 정리합니다.", "write_todos", _todos(steps, done=True))
+    yield (_report(f"{student} 의견 묻기 ({ev.get('category', '')})", done, held), None, None)
+
+
 def _writer_flow(brief: dict[str, Any]) -> Gen:
     banks = {}
     for c in brief["concepts"]:
@@ -378,7 +440,8 @@ def _writer_flow(brief: dict[str, Any]) -> Gen:
 
 
 FLOWS = {"graded_sheet_arrived": _sheet_flow, "regrade_corrected": _regrade_flow,
-         "exam_date_changed": _exam_flow, "exam_date_announced": _exam_flow, "scheduled_check": _check_flow}
+         "exam_date_changed": _exam_flow, "exam_date_announced": _exam_flow, "scheduled_check": _check_flow,
+         "ask_opinions": _opinions_flow}
 
 
 def _between(text: str, tag: str) -> Any:

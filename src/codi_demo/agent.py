@@ -16,7 +16,15 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from .approval import Approver
-from .tools import APPROVAL_TOOLS, DemoContext, build_tools, build_writer_tools
+from .tools import (
+    APPROVAL_TOOLS,
+    EDITABLE_APPROVAL_TOOLS,
+    DemoContext,
+    apply_panel_decision,
+    build_tools,
+    build_writer_tools,
+    prepare_question,
+)
 from .trace import RunTrace, message_text
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -60,7 +68,13 @@ SYSTEM_PROMPT = """당신은 학원 강사의 학습 코치 에이전트 「Codi
 7. 휴대폰 작업(add_calendar_event, remove_calendar_event, prepare_message)은 모두 선생님 승인을 거친다.
    거절되면 같은 작업을 다시 시도하지 말고 보류 사유를 보고한다. 문자는 작성 화면까지만 열고 보내지 않는다.
    메시지를 발송하는 도구는 없다. 도구가 저장하지 않고 멈췄다고 하면 재시도하지 말고 보고한다.
-8. 마지막에 한국어로 짧게 보고한다: 개입 여부와 이유, 한 일, 보류한 일과 사유, 만든 문서 경로.
+8. 선생님이 여러 AI 비서의 의견을 물으면(ask_opinions 이벤트): get_previous_state와 get_learning_history로
+   맥락(이미 써 본 설명 방식과 결과, 학생 선호 순서, 시험까지 남은 날, 지난 비서 통계)을 확인하고,
+   개인정보(이름·연락처) 없이 짧은 context를 붙여 ask_assistants를 부른다(승인 필요, 승인 전에는 아무것도
+   보내지 않는다). 결과의 종합의견을 보고 decide_opinion(choice=추천안, options=선택지)으로 선생님 결정을 받는다.
+   결정되면 record_decision(action="adopt"), 거절되면 record_decision(action="decline", 사유 포함)으로 남긴다.
+   질문을 거절하면 다시 묻지 않고 보류 사유를 보고한다.
+9. 마지막에 한국어로 짧게 보고한다: 개입 여부와 이유, 한 일, 보류한 일과 사유, 만든 문서 경로.
    할 일이 없으면 「개입 없음: <이유>」 한 줄이면 충분하다.
 """
 
@@ -78,6 +92,39 @@ EVENT_PROMPT = """<event>{event}</event>
 def _approval_description(tool_call: dict[str, Any], state: Any, runtime: Any) -> str:
     return (f"휴대폰 작업 승인 필요: {tool_call['name']}\n"
             f"{json.dumps(tool_call['args'], ensure_ascii=False, indent=2)}")
+
+
+def ask_description(ctx: DemoContext):
+    """Approval card for ask_assistants: the exact text that will leave the machine and who gets it."""
+    def describe(tool_call: dict[str, Any], state: Any, runtime: Any) -> str:
+        args = tool_call["args"]
+        try:
+            specs = ctx.assistant_runtime().config.resolve(args.get("assistants"))
+            who = ", ".join(f"{a.label}{' (휴대폰 앱)' if a.backend == 'phone_app' else ''}" for a in specs)
+        except Exception as exc:  # unknown id: shown, and the tool will refuse
+            who = f"(확인 불가: {exc})"
+        lines = ["비서들에게 질문 보내기 승인 필요 — 승인 전에는 아무것도 보내지 않습니다.",
+                 f"보낼 질문 (그대로 나갑니다): {prepare_question(ctx.workspace, args.get('question', ''))}"]
+        if args.get("context"):
+            lines.append(f"함께 보낼 맥락: {prepare_question(ctx.workspace, args['context'])}")
+        for k, v in (args.get("options") or {}).items():
+            lines.append(f"  {k}안: {v}")
+        lines += [f"받는 비서: {who}", "사람·메신저에게는 보내지 않습니다. AI 비서에게만 보냅니다."]
+        return "\n".join(lines)
+    return describe
+
+
+def decide_description(ctx: DemoContext):
+    def describe(tool_call: dict[str, Any], state: Any, runtime: Any) -> str:
+        args = tool_call["args"]
+        try:
+            p = ctx.state.panel(args.get("panel_id", ""))
+            got = ", ".join(f"{a['label']} {a['seconds']}초" for a in p.get("answers", [])) or "없음"
+        except KeyError:
+            got = "?"
+        return (f"종합의견에 대한 선생님 결정 ({args.get('panel_id')}): 받은 답 {got}\n"
+                f"추천: {args.get('choice')} — 사유: {args.get('reason', '')}")
+    return describe
 
 
 class TraceMiddleware(AgentMiddleware):
@@ -119,8 +166,11 @@ def build_agent(model: BaseChatModel, ctx: DemoContext, checkpointer: Any = None
     deepagents adds AnthropicPromptCachingMiddleware automatically, so the system prompt and
     tool definitions are cached when the model is Claude.
     """
+    describe = {"ask_assistants": ask_description(ctx), "decide_opinion": decide_description(ctx)}
     interrupt_on = {
-        name: {"allowed_decisions": ["approve", "reject"], "description": _approval_description}
+        name: {"allowed_decisions": ["approve", "edit", "reject"] if name in EDITABLE_APPROVAL_TOOLS
+               else ["approve", "reject"],
+               "description": describe.get(name, _approval_description)}
         for name in APPROVAL_TOOLS
     }
     writer = {
@@ -150,7 +200,14 @@ class RunOutcome:
 
 
 def _on_reject(ctx: DemoContext, tool: str, args: dict[str, Any], reason: str) -> None:
-    """A rejection is a hold: remember it so the agent does not re-propose without new info."""
+    """A rejection is a hold: remember it so the agent does not re-propose without new info.
+    Rejecting a decide_opinion means none of the options is adopted (stats still recorded)."""
+    if tool == "decide_opinion":
+        try:
+            apply_panel_decision(ctx, args.get("panel_id", ""), None, reason)
+        except (KeyError, ValueError):
+            pass
+        return
     pid = args.get("proposal_id")
     if not pid and args.get("event_id"):
         try:
@@ -193,10 +250,10 @@ def run_event(agent: Any, ctx: DemoContext, event: dict[str, Any], approver: App
             decisions = []
             for req in intr.value["action_requests"]:
                 d = approver.decide(req["name"], req["args"], req.get("description", ""))
-                trace.record_approval(req["name"], req["args"], d.approved, d.reason)
+                trace.record_approval(req["name"], d.edited_args or req["args"], d.approved, d.reason)
                 if not d.approved:
                     _on_reject(ctx, req["name"], req["args"], d.reason)
-                decisions.append(d.to_hitl())
+                decisions.append(d.to_hitl(req["name"]))
             answers[intr.id] = {"decisions": decisions}
         resume = next(iter(answers.values())) if len(answers) == 1 else answers
         payload = Command(resume=resume)

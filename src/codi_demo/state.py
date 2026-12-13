@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 EMPTY: dict[str, Any] = {"processed_sheets": {}, "proposals": [], "regrades": [], "exam_overrides": {},
-                         "messages": [], "decisions": []}
+                         "messages": [], "decisions": [], "panels": [], "assistant_stats": []}
 
 ACTIVE = ("proposed", "scheduled", "held")
 
@@ -103,6 +103,57 @@ class StateStore:
         self.data["decisions"].append(entry)
         self.save()
 
+    # --- asking assistants ---------------------------------------------------------------
+    def add_panel(self, **fields: Any) -> dict[str, Any]:
+        p = {"id": f"Q-{len(self.data['panels']) + 1}", "decision": None, **fields}
+        self.data["panels"].append(p)
+        self.save()
+        return p
+
+    def panel(self, pid: str) -> dict[str, Any]:
+        for p in self.data["panels"]:
+            if p["id"] == pid:
+                return p
+        raise KeyError(f"unknown panel id: {pid}")
+
+    def record_panel_decision(self, pid: str, choice: str | None, reason: str, at: str) -> list[dict[str, Any]]:
+        """Teacher's decision on a panel, and per-assistant stats (seconds, answered,
+        adopted/partial/not, category). choice=None means the teacher rejected all options."""
+        from .assistants.panel import adoption
+
+        p = self.panel(pid)
+        if p["decision"] is not None:
+            raise ValueError(f"panel {pid} was already decided")
+        p["decision"] = {"decision": "adopt" if choice else "rejected", "choice": choice or "", "reason": reason,
+                         "at": at}
+        answered = {a["id"]: a for a in p.get("answers", [])}
+        rows = []
+        for aid, label in zip(p.get("sent_to", []), p.get("sent_to_labels", [])):
+            a = answered.get(aid)
+            stance = p.get("stances", {}).get(aid, "") if a else ""
+            rows.append({"panel_id": pid, "assistant": aid, "label": label, "category": p.get("category", ""),
+                         "seconds": a["seconds"] if a else None, "answered": a is not None, "stance": stance,
+                         "adoption": adoption(stance, choice) if a else "not", "at": at})
+        self.data["assistant_stats"].extend(rows)
+        p["decision"]["stats"] = rows
+        self.save()
+        return rows
+
+    def assistant_stats_summary(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for r in self.data["assistant_stats"]:
+            s = out.setdefault(r["assistant"], {"label": r["label"], "asked": 0, "answered": 0, "adopted": 0,
+                                                "partial": 0, "not": 0, "avg_seconds": None, "_secs": []})
+            s["asked"] += 1
+            s["answered"] += int(r["answered"])
+            s[r["adoption"]] += 1
+            if r["seconds"] is not None:
+                s["_secs"].append(r["seconds"])
+        for s in out.values():
+            secs = s.pop("_secs")
+            s["avg_seconds"] = round(sum(secs) / len(secs), 1) if secs else None
+        return out
+
     def view(self, student: str = "") -> dict[str, Any]:
         """What the agent already did, filtered to one student if given."""
         props = [p for p in self.data["proposals"] if not student or p["student"] == student]
@@ -111,4 +162,7 @@ class StateStore:
         return {"processed_sheets": sheets, "proposals": props,
                 "messages_prepared": [m for m in self.data["messages"] if not student or m["student"] == student],
                 "regrades": self.data["regrades"], "exam_overrides": self.data["exam_overrides"],
-                "recent_decisions": [d for d in self.data["decisions"] if not student or d.get("student") == student][-10:]}
+                "recent_decisions": [d for d in self.data["decisions"] if not student or d.get("student") == student][-10:],
+                "assistant_panels": [{k: p.get(k) for k in ("id", "student", "category", "question", "decision")}
+                                     for p in self.data["panels"] if not student or p.get("student") == student],
+                "assistant_stats": self.assistant_stats_summary()}
