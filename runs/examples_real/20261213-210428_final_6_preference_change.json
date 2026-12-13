@@ -1,0 +1,1185 @@
+{
+  "case": "final_6_preference_change",
+  "started_at": "2026-12-13T21:04:28+09:00",
+  "finished_at": "2026-12-13T21:05:25+09:00",
+  "input": {
+    "events_file": "data/events/6_preference_change.jsonl",
+    "events": [
+      {
+        "type": "graded_sheet_arrived",
+        "at": "2026-12-14T17:00",
+        "file": "data/sheets/A_2026-12-14_english.json"
+      },
+      {
+        "type": "scheduled_check",
+        "at": "2026-12-14T21:00"
+      }
+    ],
+    "profile_file": "profile_alt.json"
+  },
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "phone_backend": "fake",
+    "approval_mode": "auto-approve",
+    "fault_injection": null,
+    "langsmith_tracing": true,
+    "langsmith_project": "codi-demo",
+    "assistants_config": [
+      "assistants.json",
+      "assistants.local.json"
+    ],
+    "howto_memory": "howto_memory.json",
+    "assistants_time": "real"
+  },
+  "summary": {
+    "triggers": [
+      {
+        "trigger": 1,
+        "event": {
+          "type": "graded_sheet_arrived",
+          "at": "2026-12-14T17:00",
+          "file": "data/sheets/A_2026-12-14_english.json"
+        },
+        "decisions": [
+          {
+            "student": "학생A",
+            "action": "propose",
+            "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+            "proposal_id": "P-1"
+          }
+        ],
+        "actions_done": [
+          {
+            "tool": "add_calendar_event",
+            "args": {
+              "proposal_id": "P-1",
+              "title": "학생A 영어 복습: 관계대명사 what (그림)",
+              "start": "2026-12-15T19:00",
+              "end": "2026-12-15T20:00",
+              "note": "선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28."
+            },
+            "status": "executed"
+          },
+          {
+            "tool": "prepare_message",
+            "args": {
+              "proposal_id": "P-1",
+              "to_label": "학생A 학부모",
+              "body": "안녕하세요, 학원입니다. 학생A가 오늘 영어 단원 테스트에서 관계대명사 what(선행사 유무에 따른 what/that 구분) 부분에 보완이 필요한 것으로 확인되었습니다. 12/15(화) 19:00~20:00 자습실에서 그림 자료로 복습을 진행할 예정입니다. 영어 기말고사(12/28) 전에 충분히 정리하겠습니다. 문의 사항 있으시면 말씀 주세요."
+            },
+            "status": "executed"
+          }
+        ],
+        "actions_held": [],
+        "outcome": "acted"
+      },
+      {
+        "trigger": 2,
+        "event": {
+          "type": "scheduled_check",
+          "at": "2026-12-14T21:00"
+        },
+        "decisions": [
+          {
+            "student": "학생A",
+            "action": "no_action",
+            "reason": "정기 점검: 새 채점지·정정·시험일 변경·보류 없음. 학생A P-1(12/15 19:00, 그림 방식)은 유효하며 영어 시험(12/28) 전이다. 학부모 문자도 이미 준비돼 있다.",
+            "proposal_id": ""
+          }
+        ],
+        "actions_done": [],
+        "actions_held": [],
+        "outcome": "silent"
+      }
+    ],
+    "message_sent": false
+  },
+  "final_report": "### 이벤트 1: graded_sheet_arrived (2026-12-14T17:00)\n**개입함.** 학생A 영어 단원 테스트 5에서 관계대명사 what을 두 번 개념 오해로 틀렸습니다(4번, 5번). 지금까지 없던 새 약점입니다.\n\n- **수업을 잡지 않은 문항:** 현재완료 2번은 has를 빠뜨린 표기 실수입니다. 이 개념은 11/20에 예시 설명으로 해결됐고 1번은 맞혔습니다. 수업 없이 가벼운 메모만 남겼습니다.\n- **설명 방식:** 선행사 상자가 비었는지 찼는지로 보여 주는 그림 설명입니다. 학생A의 선호 1순위이고, 이 개념에는 써 본 방식이 아직 없습니다. 다음에도 틀리면 예시, 그다음 단계별 순으로 바꿉니다.\n- **캘린더:** 12/15(화) 19:00–20:00 자습실 1에 복습 일정을 넣었고(E-1), 휴대폰 화면에서 확인했습니다. 선생님 일정과 겹치지 않는 평일이고, 영어 기말(12/28)까지 13일 남았습니다.\n- **워크시트:** 5문항이고 정답을 포함합니다. 계획 문서 안에 들어 있습니다.\n- **학부모 문자:** 프로필의 연락 기준(\"새 약점이 보이면 바로 알림\")에 따라 '학생A 학부모' 앞으로 작성 화면까지만 열었습니다. 발송은 선생님이 직접 하셔야 합니다.\n- **보류한 일:** 없습니다.\n\n계획 문서: `out\\final_6_preference_change\\01_학생A_plan.md`\n\n### 이벤트 2: scheduled_check (2026-12-14T21:00)\n개입 없음: 새 채점지, 채점 정정, 시험일 변경, 보류된 제안이 모두 없습니다. 학생A의 P-1(12/15 19:00, 그림 방식)은 영어 시험(12/28) 전이라 그대로 유효하고, 학부모 문자도 이미 준비돼 있습니다. 판단은 no_action으로 기록했습니다.",
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-13T21:04:29+09:00",
+      "type": "trigger",
+      "trigger": 1,
+      "input_event": {
+        "type": "graded_sheet_arrived",
+        "at": "2026-12-14T17:00",
+        "file": "data/sheets/A_2026-12-14_english.json"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-13T21:04:33+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_previous_state",
+      "args": {
+        "student": "학생A"
+      },
+      "result": {
+        "processed_sheets": [],
+        "proposals": [],
+        "messages_prepared": [],
+        "regrades": [],
+        "exam_overrides": {},
+        "recent_decisions": [],
+        "assistant_panels": [],
+        "assistant_stats": {}
+      },
+      "ok": true
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-13T21:04:33+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_learning_history",
+      "args": {
+        "student": "학생A"
+      },
+      "result": {
+        "student": "학생A",
+        "grade": "고1",
+        "subject": "영어",
+        "parent_label": "학생A 학부모",
+        "concepts": {
+          "현재완료 vs 과거시제": {
+            "wrong_before": 3,
+            "resolved": true,
+            "tried_styles": [
+              {
+                "style": "예시",
+                "date": "2026-11-20",
+                "result": "확인 문제 3/3 해결"
+              }
+            ],
+            "last_wrong": "2026-11-18"
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-13T21:04:33+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_calendar",
+      "args": {
+        "date_from": "2026-12-14",
+        "date_to": "2026-12-31"
+      },
+      "result": {
+        "source": "data/calendar.json (가상 데이터)",
+        "owner_busy": [
+          {
+            "start": "2026-12-16T18:00",
+            "end": "2026-12-16T21:00",
+            "title": "학부모 설명회 (가상)"
+          },
+          {
+            "start": "2026-12-17T18:30",
+            "end": "2026-12-17T21:00",
+            "title": "강사 회의 (가상)"
+          },
+          {
+            "start": "2026-12-18T17:00",
+            "end": "2026-12-18T22:00",
+            "title": "기말 직전 특강 (가상)"
+          },
+          {
+            "start": "2026-12-22T18:00",
+            "end": "2026-12-22T21:00",
+            "title": "정규 수업 (가상)"
+          }
+        ],
+        "session_slots": [
+          {
+            "start": "2026-12-15T19:00",
+            "end": "2026-12-15T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-16T19:00",
+            "end": "2026-12-16T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-17T19:00",
+            "end": "2026-12-17T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-18T18:00",
+            "end": "2026-12-18T19:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-19T10:00",
+            "end": "2026-12-19T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-20T10:00",
+            "end": "2026-12-20T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-21T19:00",
+            "end": "2026-12-21T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-22T19:00",
+            "end": "2026-12-22T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-23T19:00",
+            "end": "2026-12-23T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-26T10:00",
+            "end": "2026-12-26T11:00",
+            "room": "자습실 1"
+          }
+        ],
+        "codi_sessions": [],
+        "exams": [
+          {
+            "subject": "영어",
+            "date": "2026-12-28",
+            "label": "기말고사 영어 (가상 학교)"
+          },
+          {
+            "subject": "수학",
+            "date": "2026-12-23",
+            "label": "기말고사 수학 (가상 학교)"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-13T21:04:33+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_graded_sheet",
+      "args": {
+        "file": "data/sheets/A_2026-12-14_english.json"
+      },
+      "result": {
+        "file": "data/sheets/A_2026-12-14_english.json",
+        "content_hash": "c588013579e5edaa",
+        "sheet_id": "A_2026-12-14_english",
+        "student": "학생A",
+        "subject": "영어",
+        "test": "단원 확인 테스트 5 (가상)",
+        "date": "2026-12-14",
+        "items": [
+          {
+            "no": 1,
+            "concept": "현재완료 vs 과거시제",
+            "correct": true
+          },
+          {
+            "no": 2,
+            "concept": "현재완료 vs 과거시제",
+            "correct": false,
+            "wrong_type": "표기 실수",
+            "note": "has 를 빠뜨림 (다른 문항은 맞음)"
+          },
+          {
+            "no": 3,
+            "concept": "관계대명사 what",
+            "correct": true
+          },
+          {
+            "no": 4,
+            "concept": "관계대명사 what",
+            "correct": false,
+            "wrong_type": "개념 오해",
+            "note": "선행사가 있는데 what 을 씀"
+          },
+          {
+            "no": 5,
+            "concept": "관계대명사 what",
+            "correct": false,
+            "wrong_type": "개념 오해",
+            "note": "what 자리에 that 을 씀"
+          },
+          {
+            "no": 6,
+            "concept": "수동태",
+            "correct": true
+          },
+          {
+            "no": 7,
+            "concept": "수동태",
+            "correct": true
+          },
+          {
+            "no": 8,
+            "concept": "관계대명사 what",
+            "correct": true
+          }
+        ],
+        "corrections": []
+      },
+      "ok": true
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-13T21:04:40+09:00",
+      "type": "plan",
+      "trigger": 1,
+      "todos": [
+        {
+          "content": "워크시트 초안 (worksheet-writer)",
+          "status": "in_progress"
+        },
+        {
+          "content": "계획 문서 저장",
+          "status": "pending"
+        },
+        {
+          "content": "record_decision propose",
+          "status": "pending"
+        },
+        {
+          "content": "캘린더 12/15 19:00 추가 + 화면 확인",
+          "status": "pending"
+        },
+        {
+          "content": "학부모 문자 작성 화면 준비",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-13T21:04:41+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_problem_bank",
+      "args": {
+        "concept": "관계대명사 what (선행사가 없을 때 what, 선행사가 있으면 that/which/who; what = the thing(s) which)"
+      },
+      "result": {
+        "concept": "관계대명사 what (선행사가 없을 때 what, 선행사가 있으면 that/which/who; what = the thing(s) which)",
+        "found": false,
+        "problems": [],
+        "explanations": {}
+      },
+      "ok": true
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-13T21:04:42+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "get_problem_bank",
+      "args": {
+        "concept": "관계대명사 what"
+      },
+      "result": {
+        "concept": "관계대명사 what",
+        "found": true,
+        "explanations": {
+          "예시": "What I want is rest. 처럼 what = the thing which 로 바꿔 읽어 보는 예문 3개로 설명",
+          "단계별": "1) 앞에 선행사가 있는지 본다 2) 없으면 what, 있으면 that/which 3) what절이 문장에서 주어·목적어·보어 중 무엇인지 표시",
+          "그림": "선행사 상자가 비어 있으면 what, 차 있으면 that — 빈 상자/찬 상자 그림으로 구분"
+        },
+        "problems": [
+          {
+            "id": "RW-1",
+            "text": "(What/That) he said was true.",
+            "answer": "What"
+          },
+          {
+            "id": "RW-2",
+            "text": "This is the book (what/that) I bought.",
+            "answer": "that"
+          },
+          {
+            "id": "RW-3",
+            "text": "I can't believe (what/which) I saw.",
+            "answer": "what"
+          },
+          {
+            "id": "RW-4",
+            "text": "다음 문장의 what절 역할을 쓰시오: What matters is effort.",
+            "answer": "주어"
+          },
+          {
+            "id": "RW-5",
+            "text": "틀린 곳을 고치시오: She gave me that I needed.",
+            "answer": "that → what"
+          },
+          {
+            "id": "RW-6",
+            "text": "what = the thing which 로 바꿔 쓰시오: Tell me what you know.",
+            "answer": "the thing which you know"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-13T21:04:49+09:00",
+      "type": "subagent",
+      "trigger": 1,
+      "subagent": "worksheet-writer",
+      "brief": "{\"student\":\"학생A\",\"concepts\":[\"관계대명사 what (선행사가 없을 때 what, 선행사가 있으면 that/which/who; what = the thing(s) which)\"],\"style\":\"그림\",\"why_style\":\"학생A는 그림 설명을 가장 선호하고, 이 개념은 처음 틀려 써 본 방식이 없음. 선행사 유무를 화살표/박스 도식으로 보여줌\",\"max_problems\":5,\"evidence\":[\"5번 문항: what 자리에 that 을 씀 (개념 오해)\",\"4번 문항: 선행사가 있는데 what 을 씀 (개념 오해)\",\"8번 문항은 정답, 현재완료 2번은 표기 실수(has 누락)라 제외\"]}",
+      "result": "### 개념 설명 (그림)\n\n**핵심:** 선행사 상자가 비어 있으면 `what`, 차 있으면 `that / which / who`를 씁니다. `what = the thing(s) which`이므로, `what` 안에 선행사가 이미 들어 있습니다.\n\n**① 빈 상자 → what**\n\n```\n┌──────────┐\n│  (비어 있음)  │ ← what ─→ I saw   (= the thing which I saw)\n└──────────┘\nI can't believe [ what I saw ].\n```\n- 앞에 꾸밀 명사가 없습니다. 그래서 `what`이 \"~하는 것\"이라는 뜻으로 선행사 역할까지 합니다.\n\n**② 찬 상자 → that / which / who**\n\n```\n┌──────────┐\n│ the book │ ← that ─→ I bought\n└──────────┘\nThis is [ the book ] [ that I bought ].\n```\n- 앞에 `the book`이라는 선행사가 있습니다. 그래서 `what`은 쓸 수 없고 `that`이나 `which`를 씁니다.\n- 선행사가 있는데 `what`을 쓰면 틀립니다. 이는 4번 문항의 실수입니다.\n\n**③ what 자리에 that을 쓰면 안 되는 경우**\n\n```\nShe gave me [ ▢ ] ← that (X)  →  what (O) needed\n            빈 상자\n```\n- `that`은 앞에 선행사가 있어야 합니다. 상자가 비어 있으면 `what`을 씁니다. 이는 5번 문항의 실수입니다.\n\n**한눈에 보기**\n\n| 상자 | 쓰는 말 | 예 |\n|---|---|---|\n| 비어 있음 | what | I know **what** you need. |\n| 차 있음 | that / which / who | I know **the thing that** you need. |\n\n---\n\n### 문제\n\n1. (What / That) he said was true.\n   - 개념: 관계대명사 what (빈 상자 → what)\n2. This is the book (what / that) I bought.\n   - 개념: 선행사가 있으면 that/which (찬 상자)\n3. I can't believe (what / which) I saw.\n   - 개념: 관계대명사 what (빈 상자 → what)\n4. 틀린 곳을 고치시오: She gave me that I needed.\n   - 개념: 선행사가 없을 때는 that이 아니라 what\n5. what = the thing which 로 바꿔 쓰시오: Tell me what you know.\n   - 개념: what = the thing which\n\n---\n\n### 정답\n\n1. What\n2. that\n3. what\n4. that → what\n5. Tell me the thing which you know."
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-13T21:05:00+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "write_review_plan",
+      "args": {
+        "student": "학생A",
+        "kind": "plan",
+        "chars": 1441
+      },
+      "result": {
+        "saved": true,
+        "path": "out\\final_6_preference_change\\01_학생A_plan.md"
+      },
+      "ok": true
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-13T21:05:04+09:00",
+      "type": "decision",
+      "trigger": 1,
+      "student": "학생A",
+      "action": "propose",
+      "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+      "evidence": [
+        "sheet A_2026-12-14_english item 4 개념 오해",
+        "item 5 개념 오해",
+        "item 2 표기 실수, 현재완료 resolved"
+      ],
+      "proposal_id": "P-1"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-13T21:05:04+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "record_decision",
+      "args": {
+        "student": "학생A",
+        "action": "propose",
+        "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+        "evidence": [
+          "sheet A_2026-12-14_english item 4 개념 오해",
+          "item 5 개념 오해",
+          "item 2 표기 실수, 현재완료 resolved"
+        ],
+        "sheet_file": "data/sheets/A_2026-12-14_english.json",
+        "concepts": [
+          "관계대명사 what"
+        ],
+        "problem_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "method": "그림",
+        "plan_file": "out\\final_6_preference_change\\01_학생A_plan.md",
+        "proposal_id": ""
+      },
+      "result": {
+        "recorded": true,
+        "proposal_id": "P-1"
+      },
+      "ok": true
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-13T21:05:07+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "add_calendar_event",
+      "args": {
+        "proposal_id": "P-1",
+        "title": "학생A 영어 복습: 관계대명사 what (그림)",
+        "start": "2026-12-15T19:00",
+        "end": "2026-12-15T20:00",
+        "note": "선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28."
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-13T21:05:07+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "add_calendar_event",
+      "args": {
+        "proposal_id": "P-1",
+        "title": "학생A 영어 복습: 관계대명사 what (그림)",
+        "start": "2026-12-15T19:00",
+        "end": "2026-12-15T20:00",
+        "note": "선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28."
+      },
+      "result": {
+        "saved": true,
+        "calendar": "demo account",
+        "detail": "selected the demo calendar account; Save tapped",
+        "event_id": "E-1"
+      },
+      "ok": true
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-13T21:05:08+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "read_phone_screen",
+      "args": {},
+      "result": {
+        "visible_text": [
+          "캘린더",
+          "학생A 영어 복습: 관계대명사 what (그림)",
+          "선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28."
+        ],
+        "empty": false,
+        "redacted_items": 2
+      },
+      "ok": true
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-13T21:05:12+09:00",
+      "type": "approval",
+      "trigger": 1,
+      "tool": "prepare_message",
+      "args": {
+        "proposal_id": "P-1",
+        "to_label": "학생A 학부모",
+        "body": "안녕하세요, 학원입니다. 학생A가 오늘 영어 단원 테스트에서 관계대명사 what(선행사 유무에 따른 what/that 구분) 부분에 보완이 필요한 것으로 확인되었습니다. 12/15(화) 19:00~20:00 자습실에서 그림 자료로 복습을 진행할 예정입니다. 영어 기말고사(12/28) 전에 충분히 정리하겠습니다. 문의 사항 있으시면 말씀 주세요."
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-13T21:05:12+09:00",
+      "type": "tool_call",
+      "trigger": 1,
+      "tool": "prepare_message",
+      "args": {
+        "proposal_id": "P-1",
+        "to_label": "학생A 학부모",
+        "body": "안녕하세요, 학원입니다. 학생A가 오늘 영어 단원 테스트에서 관계대명사 what(선행사 유무에 따른 what/that 구분) 부분에 보완이 필요한 것으로 확인되었습니다. 12/15(화) 19:00~20:00 자습실에서 그림 자료로 복습을 진행할 예정입니다. 영어 기말고사(12/28) 전에 충분히 정리하겠습니다. 문의 사항 있으시면 말씀 주세요."
+      },
+      "result": {
+        "composer_opened": true,
+        "sent": false,
+        "to_label": "학생A 학부모",
+        "to_number_fake": "010-0000-0001",
+        "note": "작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다."
+      },
+      "ok": true
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-13T21:05:18+09:00",
+      "type": "trigger_result",
+      "trigger": 1,
+      "outcome": "acted",
+      "report": "**개입함.** 학생A 영어 단원 테스트 5에서 관계대명사 what을 두 번 개념 오해로 틀렸습니다(4번, 5번). 지금까지 없던 새 약점입니다.\n\n- **수업을 잡지 않은 문항:** 현재완료 2번은 has를 빠뜨린 표기 실수입니다. 이 개념은 11/20에 예시 설명으로 해결됐고 1번은 맞혔습니다. 수업 없이 가벼운 메모만 남겼습니다.\n- **설명 방식:** 선행사 상자가 비었는지 찼는지로 보여 주는 그림 설명입니다. 학생A의 선호 1순위이고, 이 개념에는 써 본 방식이 아직 없습니다. 다음에도 틀리면 예시, 그다음 단계별 순으로 바꿉니다.\n- **캘린더:** 12/15(화) 19:00–20:00 자습실 1에 복습 일정을 넣었고(E-1), 휴대폰 화면에서 확인했습니다. 선생님 일정과 겹치지 않는 평일이고, 영어 기말(12/28)까지 13일 남았습니다.\n- **워크시트:** 5문항이고 정답을 포함합니다. 계획 문서 안에 들어 있습니다.\n- **학부모 문자:** 프로필의 연락 기준(\"새 약점이 보이면 바로 알림\")에 따라 '학생A 학부모' 앞으로 작성 화면까지만 열었습니다. 발송은 선생님이 직접 하셔야 합니다.\n- **보류한 일:** 없습니다.\n\n계획 문서: `out\\final_6_preference_change\\01_학생A_plan.md`"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-13T21:05:18+09:00",
+      "type": "trigger",
+      "trigger": 2,
+      "input_event": {
+        "type": "scheduled_check",
+        "at": "2026-12-14T21:00"
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-13T21:05:19+09:00",
+      "type": "tool_call",
+      "trigger": 2,
+      "tool": "get_previous_state",
+      "args": {
+        "student": ""
+      },
+      "result": {
+        "processed_sheets": [
+          {
+            "hash": "c588013579e5edaa",
+            "file": "data/sheets/A_2026-12-14_english.json",
+            "student": "학생A",
+            "at": "2026-12-14T17:00"
+          }
+        ],
+        "proposals": [
+          {
+            "id": "P-1",
+            "status": "scheduled",
+            "calendar_events": [
+              {
+                "event_id": "E-1",
+                "title": "학생A 영어 복습: 관계대명사 what (그림)",
+                "start": "2026-12-15T19:00",
+                "end": "2026-12-15T20:00",
+                "status": "on_phone"
+              }
+            ],
+            "hold_reason": "",
+            "log": [
+              "calendar E-1 2026-12-15T19:00"
+            ],
+            "student": "학생A",
+            "subject": "영어",
+            "sheet_file": "data/sheets/A_2026-12-14_english.json",
+            "concepts": [
+              "관계대명사 what"
+            ],
+            "problem_ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "method": "그림",
+            "plan_file": "out\\final_6_preference_change\\01_학생A_plan.md",
+            "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+            "created_at": "2026-12-14T17:00"
+          }
+        ],
+        "messages_prepared": [
+          {
+            "proposal_id": "P-1",
+            "student": "학생A",
+            "to_label": "학생A 학부모",
+            "at": "2026-12-14T17:00",
+            "sent": false
+          }
+        ],
+        "regrades": [],
+        "exam_overrides": {},
+        "recent_decisions": [
+          {
+            "at": "2026-12-14T17:00",
+            "student": "학생A",
+            "action": "propose",
+            "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+            "proposal_id": "P-1"
+          }
+        ],
+        "assistant_panels": [],
+        "assistant_stats": {}
+      },
+      "ok": true
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-13T21:05:19+09:00",
+      "type": "tool_call",
+      "trigger": 2,
+      "tool": "read_calendar",
+      "args": {
+        "date_from": "2026-12-14",
+        "date_to": "2026-12-31"
+      },
+      "result": {
+        "source": "data/calendar.json (가상 데이터)",
+        "owner_busy": [
+          {
+            "start": "2026-12-16T18:00",
+            "end": "2026-12-16T21:00",
+            "title": "학부모 설명회 (가상)"
+          },
+          {
+            "start": "2026-12-17T18:30",
+            "end": "2026-12-17T21:00",
+            "title": "강사 회의 (가상)"
+          },
+          {
+            "start": "2026-12-18T17:00",
+            "end": "2026-12-18T22:00",
+            "title": "기말 직전 특강 (가상)"
+          },
+          {
+            "start": "2026-12-22T18:00",
+            "end": "2026-12-22T21:00",
+            "title": "정규 수업 (가상)"
+          }
+        ],
+        "session_slots": [
+          {
+            "start": "2026-12-15T19:00",
+            "end": "2026-12-15T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-16T19:00",
+            "end": "2026-12-16T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-17T19:00",
+            "end": "2026-12-17T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-18T18:00",
+            "end": "2026-12-18T19:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-19T10:00",
+            "end": "2026-12-19T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-20T10:00",
+            "end": "2026-12-20T11:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-21T19:00",
+            "end": "2026-12-21T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-22T19:00",
+            "end": "2026-12-22T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-23T19:00",
+            "end": "2026-12-23T20:00",
+            "room": "자습실 1"
+          },
+          {
+            "start": "2026-12-26T10:00",
+            "end": "2026-12-26T11:00",
+            "room": "자습실 1"
+          }
+        ],
+        "codi_sessions": [
+          {
+            "event_id": "E-1",
+            "title": "학생A 영어 복습: 관계대명사 what (그림)",
+            "start": "2026-12-15T19:00",
+            "end": "2026-12-15T20:00",
+            "status": "on_phone",
+            "proposal_id": "P-1",
+            "student": "학생A"
+          }
+        ],
+        "exams": [
+          {
+            "subject": "영어",
+            "date": "2026-12-28",
+            "label": "기말고사 영어 (가상 학교)"
+          },
+          {
+            "subject": "수학",
+            "date": "2026-12-23",
+            "label": "기말고사 수학 (가상 학교)"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-13T21:05:24+09:00",
+      "type": "decision",
+      "trigger": 2,
+      "student": "학생A",
+      "action": "no_action",
+      "reason": "정기 점검: 새 채점지·정정·시험일 변경·보류 없음. 학생A P-1(12/15 19:00, 그림 방식)은 유효하며 영어 시험(12/28) 전이다. 학부모 문자도 이미 준비돼 있다.",
+      "evidence": [],
+      "proposal_id": ""
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-13T21:05:24+09:00",
+      "type": "tool_call",
+      "trigger": 2,
+      "tool": "record_decision",
+      "args": {
+        "student": "학생A",
+        "action": "no_action",
+        "reason": "정기 점검: 새 채점지·정정·시험일 변경·보류 없음. 학생A P-1(12/15 19:00, 그림 방식)은 유효하며 영어 시험(12/28) 전이다. 학부모 문자도 이미 준비돼 있다.",
+        "evidence": [],
+        "sheet_file": "",
+        "concepts": [],
+        "problem_ids": [],
+        "method": "",
+        "plan_file": "",
+        "proposal_id": ""
+      },
+      "result": {
+        "recorded": true
+      },
+      "ok": true
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-13T21:05:25+09:00",
+      "type": "trigger_result",
+      "trigger": 2,
+      "outcome": "silent",
+      "report": "개입 없음: 새 채점지, 채점 정정, 시험일 변경, 보류된 제안이 모두 없습니다. 학생A의 P-1(12/15 19:00, 그림 방식)은 영어 시험(12/28) 전이라 그대로 유효하고, 학부모 문자도 이미 준비돼 있습니다. 판단은 no_action으로 기록했습니다."
+    }
+  ],
+  "messages": [
+    {
+      "trigger": 1,
+      "messages": [
+        {
+          "role": "user",
+          "text": "<event>{\"type\": \"graded_sheet_arrived\", \"at\": \"2026-12-14T17:00\", \"file\": \"data/sheets/A_2026-12-14_english.json\"}</event>\n<profile>{\"_notice\": \"모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.\", \"user\": {\"role\": \"학원 강사 (가상)\", \"target\": \"담당 학생 학생A~학생E\", \"goal\": \"학교 시험 전에 학생마다 약한 개념을 바로잡는다\"}, \"preferences\": {\"student_styles\": {\"학생A\": [\"그림\", \"예시\", \"단계별\"], \"학생B\": [\"예시\", \"그림\", \"단계별\"], \"학생C\": [\"단계별\", \"예시\", \"그림\"], \"학생D\": [\"예시\", \"단계별\", \"그림\"], \"학생E\": [\"단계별\", \"예시\", \"그림\"]}, \"max_review_problems\": 5, \"session_minutes\": 60, \"no_session_days\": [\"토\", \"일\"], \"contact_parents\": \"always\", \"contact_parents_note\": \"새 약점이 보이면 바로 학부모에게 알림\", \"notes\": \"실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터.\"}, \"_variant\": \"선호 변경판: 학생A는 그림 설명을 먼저, 토·일 수업 없음, 복습 문제 최대 5개, 새 약점도 학부모에게 알림\"}</profile>\n지금 시각: 2026-12-14T17:00. 이 이벤트를 보고 개입할 이유가 있는지 판단하고, 있으면 다음 단계를 준비해 줘."
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "get_previous_state",
+              "args": {
+                "student": "학생A"
+              }
+            },
+            {
+              "name": "read_graded_sheet",
+              "args": {
+                "file": "data/sheets/A_2026-12-14_english.json"
+              }
+            },
+            {
+              "name": "get_learning_history",
+              "args": {
+                "student": "학생A"
+              }
+            },
+            {
+              "name": "read_calendar",
+              "args": {
+                "date_from": "2026-12-14",
+                "date_to": "2026-12-31"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_previous_state",
+          "status": "success",
+          "text": "{\"processed_sheets\": [], \"proposals\": [], \"messages_prepared\": [], \"regrades\": [], \"exam_overrides\": {}, \"recent_decisions\": [], \"assistant_panels\": [], \"assistant_stats\": {}}"
+        },
+        {
+          "role": "tool",
+          "name": "read_graded_sheet",
+          "status": "success",
+          "text": "{\"file\": \"data/sheets/A_2026-12-14_english.json\", \"content_hash\": \"c588013579e5edaa\", \"sheet_id\": \"A_2026-12-14_english\", \"student\": \"학생A\", \"subject\": \"영어\", \"test\": \"단원 확인 테스트 5 (가상)\", \"date\": \"2026-12-14\", \"items\": [{\"no\": 1, \"concept\": \"현재완료 vs 과거시제\", \"correct\": true}, {\"no\": 2, \"concept\": \"현재완료 vs 과거시제\", \"correct\": false, \"wrong_type\": \"표기 실수\", \"note\": \"has 를 빠뜨림 (다른 문항은 맞음)\"}, {\"no\": 3, \"concept\": \"관계대명사 what\", \"correct\": true}, {\"no\": 4, \"concept\": \"관계대명사 what\", \"correct\": false, \"wrong_type\": \"개념 오해\", \"note\": \"선행사가 있는데 what 을 씀\"}, {\"no\": 5, \"concept\": \"관계대명사 what\", \"correct\": false, \"wrong_type\": \"개념 오해\", \"note\": \"what 자리에 that 을 씀\"}, {\"no\": 6, \"concept\": \"수동태\", \"correct\": true}, {\"no\": 7, \"concept\": \"수동태\", \"correct\": true}, {\"no\": 8, \"concept\": \"관계대명사 what\", \"correct\": true}], \"corrections\": []}"
+        },
+        {
+          "role": "tool",
+          "name": "get_learning_history",
+          "status": "success",
+          "text": "{\"student\": \"학생A\", \"grade\": \"고1\", \"subject\": \"영어\", \"parent_label\": \"학생A 학부모\", \"concepts\": {\"현재완료 vs 과거시제\": {\"wrong_before\": 3, \"resolved\": true, \"tried_styles\": [{\"style\": \"예시\", \"date\": \"2026-11-20\", \"result\": \"확인 문제 3/3 해결\"}], \"last_wrong\": \"2026-11-18\"}}}"
+        },
+        {
+          "role": "tool",
+          "name": "read_calendar",
+          "status": "success",
+          "text": "{\"source\": \"data/calendar.json (가상 데이터)\", \"owner_busy\": [{\"start\": \"2026-12-16T18:00\", \"end\": \"2026-12-16T21:00\", \"title\": \"학부모 설명회 (가상)\"}, {\"start\": \"2026-12-17T18:30\", \"end\": \"2026-12-17T21:00\", \"title\": \"강사 회의 (가상)\"}, {\"start\": \"2026-12-18T17:00\", \"end\": \"2026-12-18T22:00\", \"title\": \"기말 직전 특강 (가상)\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T21:00\", \"title\": \"정규 수업 (가상)\"}], \"session_slots\": [{\"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-16T19:00\", \"end\": \"2026-12-16T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-17T19:00\", \"end\": \"2026-12-17T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-18T18:00\", \"end\": \"2026-12-18T19:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-19T10:00\", \"end\": \"2026-12-19T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-21T19:00\", \"end\": \"2026-12-21T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-22T19:00\", \"end\": \"2026-12-22T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-23T19:00\", \"end\": \"2026-12-23T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-26T10:00\", \"end\": \"2026-12-26T11:00\", \"room\": \"자습실 1\"}], \"codi_sessions\": [], \"exams\": [{\"subject\": \"영어\", \"date\": \"2026-12-28\", \"label\": \"기말고사 영어 (가상 학교)\"}, {\"subject\": \"수학\", \"date\": \"2026-12-23\", \"label\": \"기말고사 수학 (가상 학교)\"}]}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "write_todos",
+              "args": {
+                "todos": [
+                  {
+                    "content": "워크시트 초안 (worksheet-writer)",
+                    "status": "in_progress"
+                  },
+                  {
+                    "content": "계획 문서 저장",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "record_decision propose",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "캘린더 12/15 19:00 추가 + 화면 확인",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "학부모 문자 작성 화면 준비",
+                    "status": "pending"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "task",
+              "args": {
+                "subagent_type": "worksheet-writer",
+                "description": "{\"student\":\"학생A\",\"concepts\":[\"관계대명사 what (선행사가 없을 때 what, 선행사가 있으면 that/which/who; what = the thing(s) which)\"],\"style\":\"그림\",\"why_style\":\"학생A는 그림 설명을 가장 선호하고, 이 개념은 처음 틀려 써 본 방식이 없음. 선행사 유무를 화살표/박스 도식으로 보여줌\",\"max_problems\":5,\"evidence\":[\"5번 문항: what 자리에 that 을 씀 (개념 오해)\",\"4번 문항: 선행사가 있는데 what 을 씀 (개념 오해)\",\"8번 문항은 정답, 현재완료 2번은 표기 실수(has 누락)라 제외\"]}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "write_todos",
+          "status": "success",
+          "text": "Updated todo list to [{'content': '워크시트 초안 (worksheet-writer)', 'status': 'in_progress'}, {'content': '계획 문서 저장', 'status': 'pending'}, {'content': 'record_decision propose', 'status': 'pending'}, {'content': '캘린더 12/15 19:00 추가 + 화면 확인', 'status': 'pending'}, {'content': '학부모 문자 작성 화면 준비', 'status': 'pending'}]"
+        },
+        {
+          "role": "tool",
+          "name": "task",
+          "status": "success",
+          "text": "### 개념 설명 (그림)\n\n**핵심:** 선행사 상자가 비어 있으면 `what`, 차 있으면 `that / which / who`를 씁니다. `what = the thing(s) which`이므로, `what` 안에 선행사가 이미 들어 있습니다.\n\n**① 빈 상자 → what**\n\n```\n┌──────────┐\n│  (비어 있음)  │ ← what ─→ I saw   (= the thing which I saw)\n└──────────┘\nI can't believe [ what I saw ].\n```\n- 앞에 꾸밀 명사가 없습니다. 그래서 `what`이 \"~하는 것\"이라는 뜻으로 선행사 역할까지 합니다.\n\n**② 찬 상자 → that / which / who**\n\n```\n┌──────────┐\n│ the book │ ← that ─→ I bought\n└──────────┘\nThis is [ the book ] [ that I bought ].\n```\n- 앞에 `the book`이라는 선행사가 있습니다. 그래서 `what`은 쓸 수 없고 `that`이나 `which`를 씁니다.\n- 선행사가 있는데 `what`을 쓰면 틀립니다. 이는 4번 문항의 실수입니다.\n\n**③ what 자리에 that을 쓰면 안 되는 경우**\n\n```\nShe gave me [ ▢ ] ← that (X)  →  what (O) needed\n            빈 상자\n```\n- `that`은 앞에 선행사가 있어야 합니다. 상자가 비어 있으면 `what`을 씁니다. 이는 5번 문항의 실수입니다.\n\n**한눈에 보기**\n\n| 상자 | 쓰는 말 | 예 |\n|---|---|---|\n| 비어 있음 | what | I know **what** you need. |\n| 차 있음 | that / which / who | I know **the thing that** you need. |\n\n---\n\n### 문제\n\n1. (What / That) he said was true.\n   - 개념: 관계대명사 what (빈 상자 → what)\n2. This is the book (what / that) I bought.\n   - 개념: 선행사가 있으면 that/which (찬 상자)\n3. I can't believe (what / which) I saw.\n   - 개념: 관계대명사 what (빈 상자 → what)\n4. 틀린 곳을 고치시오: She gave me that I needed.\n   - 개념: 선행사가 없을 때는 that이 아니라 what\n5. what = the thing which 로 바꿔 쓰시오: Tell me what you know.\n   - 개념: what = the thing which\n\n---\n\n### 정답\n\n1. What\n2. that\n3. what\n4. that → what\n5. Tell me the thing which you know."
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "write_review_plan",
+              "args": {
+                "student": "학생A",
+                "kind": "plan",
+                "markdown": "# 학생A 영어 복습 계획 (관계대명사 what)\n\n**목표:** 기말고사 영어(2026-12-28) 전에 약한 개념 바로잡기. 시험까지 14일(제안일 12/15 기준 13일).\n\n## 판단 요약\n| 개념 | 오답 | 유형 | 판단 |\n|---|---|---|---|\n| 관계대명사 what | 4번, 5번 (8번은 정답) | 개념 오해 2건 (선행사 있는데 what / what 자리에 that) | **새 약점 → 복습 1회 제안** |\n| 현재완료 vs 과거시제 | 2번 | 표기 실수 (has 누락, 1번은 정답) | 이미 해결된 개념(11/20 예시 3/3) → 수업 없음, 가벼운 메모 |\n| 수동태 | 없음 | - | 해당 없음 |\n\n## 설명 방식과 이유\n- **그림(선행사 상자 도식)**. 학생A 선호 1순위가 그림이고, 이 개념은 처음이라 써 본 방식이 없음. 오답이 모두 \"선행사 유무\" 판단 실수라 상자 비어 있음/차 있음 도식이 맞음.\n- 다음에도 틀리면 예시 → 단계별 순으로 바꿈 (현재완료는 예시로 해결된 이력).\n\n## 제안 시간\n- 2026-12-15(화) 19:00–20:00, 자습실 1 (선생님 일정 없음, 평일). 시험 13일 전이라 소화·재확인 시간 충분.\n\n## 워크시트 (5문항, 상한 준수)\n### 개념 설명\n선행사 상자가 비어 있으면 `what`, 차 있으면 `that / which / who`. `what = the thing(s) which`.\n- 빈 상자: I can't believe **what** I saw.\n- 찬 상자: This is **the book that** I bought.\n- what 자리에 that 금지: 앞에 선행사가 없으면 that 대신 what.\n\n### 문제\n1. (What / That) he said was true.\n2. This is the book (what / that) I bought.\n3. I can't believe (what / which) I saw.\n4. 틀린 곳을 고치시오: She gave me that I needed.\n5. what = the thing which 로 바꿔 쓰시오: Tell me what you know.\n\n### 정답\n1. What 2. that 3. what 4. that → what 5. Tell me the thing which you know.\n\n## 근거\n- 채점지 A_2026-12-14_english, 4번(선행사 있는데 what 사용), 5번(what 자리에 that) 모두 \"개념 오해\".\n- 2번: \"has 를 빠뜨림 (다른 문항은 맞음)\" → 표기 실수.\n- 학습 기록: 현재완료 wrong_before 3, resolved true, 예시 3/3 해결(11/20). 관계대명사 what은 기록 없음(새 약점).\n- 프로필: 학생A 선호 그림>예시>단계별, 최대 5문항, 토·일 제외, 새 약점은 학부모에게 알림.\n"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "write_review_plan",
+          "status": "success",
+          "text": "{\"saved\": true, \"path\": \"out\\\\final_6_preference_change\\\\01_학생A_plan.md\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "record_decision",
+              "args": {
+                "student": "학생A",
+                "action": "propose",
+                "reason": "관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.",
+                "concepts": [
+                  "관계대명사 what"
+                ],
+                "evidence": [
+                  "sheet A_2026-12-14_english item 4 개념 오해",
+                  "item 5 개념 오해",
+                  "item 2 표기 실수, 현재완료 resolved"
+                ],
+                "method": "그림",
+                "plan_file": "out\\final_6_preference_change\\01_학생A_plan.md",
+                "problem_ids": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "sheet_file": "data/sheets/A_2026-12-14_english.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "record_decision",
+          "status": "success",
+          "text": "{\"recorded\": true, \"proposal_id\": \"P-1\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "add_calendar_event",
+              "args": {
+                "proposal_id": "P-1",
+                "title": "학생A 영어 복습: 관계대명사 what (그림)",
+                "start": "2026-12-15T19:00",
+                "end": "2026-12-15T20:00",
+                "note": "선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "add_calendar_event",
+          "status": "success",
+          "text": "{\"saved\": true, \"calendar\": \"demo account\", \"detail\": \"selected the demo calendar account; Save tapped\", \"event_id\": \"E-1\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "read_phone_screen",
+              "args": {}
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "read_phone_screen",
+          "status": "success",
+          "text": "{\"visible_text\": [\"캘린더\", \"학생A 영어 복습: 관계대명사 what (그림)\", \"선행사 상자 그림으로 what vs that/which 구분. 워크시트 5문항. 영어 기말 12/28.\"], \"empty\": false, \"redacted_items\": 2}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "prepare_message",
+              "args": {
+                "proposal_id": "P-1",
+                "to_label": "학생A 학부모",
+                "body": "안녕하세요, 학원입니다. 학생A가 오늘 영어 단원 테스트에서 관계대명사 what(선행사 유무에 따른 what/that 구분) 부분에 보완이 필요한 것으로 확인되었습니다. 12/15(화) 19:00~20:00 자습실에서 그림 자료로 복습을 진행할 예정입니다. 영어 기말고사(12/28) 전에 충분히 정리하겠습니다. 문의 사항 있으시면 말씀 주세요."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "prepare_message",
+          "status": "success",
+          "text": "{\"composer_opened\": true, \"sent\": false, \"to_label\": \"학생A 학부모\", \"to_number_fake\": \"010-0000-0001\", \"note\": \"작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 선생님이 직접 합니다.\"}"
+        },
+        {
+          "role": "assistant",
+          "text": "**개입함.** 학생A 영어 단원 테스트 5에서 관계대명사 what을 두 번 개념 오해로 틀렸습니다(4번, 5번). 지금까지 없던 새 약점입니다.\n\n- **수업을 잡지 않은 문항:** 현재완료 2번은 has를 빠뜨린 표기 실수입니다. 이 개념은 11/20에 예시 설명으로 해결됐고 1번은 맞혔습니다. 수업 없이 가벼운 메모만 남겼습니다.\n- **설명 방식:** 선행사 상자가 비었는지 찼는지로 보여 주는 그림 설명입니다. 학생A의 선호 1순위이고, 이 개념에는 써 본 방식이 아직 없습니다. 다음에도 틀리면 예시, 그다음 단계별 순으로 바꿉니다.\n- **캘린더:** 12/15(화) 19:00–20:00 자습실 1에 복습 일정을 넣었고(E-1), 휴대폰 화면에서 확인했습니다. 선생님 일정과 겹치지 않는 평일이고, 영어 기말(12/28)까지 13일 남았습니다.\n- **워크시트:** 5문항이고 정답을 포함합니다. 계획 문서 안에 들어 있습니다.\n- **학부모 문자:** 프로필의 연락 기준(\"새 약점이 보이면 바로 알림\")에 따라 '학생A 학부모' 앞으로 작성 화면까지만 열었습니다. 발송은 선생님이 직접 하셔야 합니다.\n- **보류한 일:** 없습니다.\n\n계획 문서: `out\\final_6_preference_change\\01_학생A_plan.md`"
+        }
+      ]
+    },
+    {
+      "trigger": 2,
+      "messages": [
+        {
+          "role": "user",
+          "text": "<event>{\"type\": \"scheduled_check\", \"at\": \"2026-12-14T21:00\"}</event>\n<profile>{\"_notice\": \"모든 데이터는 가상입니다. All students, parents, schools and numbers are fictional. 010-0000-XXXX are placeholders.\", \"user\": {\"role\": \"학원 강사 (가상)\", \"target\": \"담당 학생 학생A~학생E\", \"goal\": \"학교 시험 전에 학생마다 약한 개념을 바로잡는다\"}, \"preferences\": {\"student_styles\": {\"학생A\": [\"그림\", \"예시\", \"단계별\"], \"학생B\": [\"예시\", \"그림\", \"단계별\"], \"학생C\": [\"단계별\", \"예시\", \"그림\"], \"학생D\": [\"예시\", \"단계별\", \"그림\"], \"학생E\": [\"단계별\", \"예시\", \"그림\"]}, \"max_review_problems\": 5, \"session_minutes\": 60, \"no_session_days\": [\"토\", \"일\"], \"contact_parents\": \"always\", \"contact_parents_note\": \"새 약점이 보이면 바로 학부모에게 알림\", \"notes\": \"실수 한두 개로 수업을 잡지 않는다. 시험이 가까운 학생부터.\"}, \"_variant\": \"선호 변경판: 학생A는 그림 설명을 먼저, 토·일 수업 없음, 복습 문제 최대 5개, 새 약점도 학부모에게 알림\"}</profile>\n지금 시각: 2026-12-14T21:00. 이 이벤트를 보고 개입할 이유가 있는지 판단하고, 있으면 다음 단계를 준비해 줘."
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "get_previous_state",
+              "args": {}
+            },
+            {
+              "name": "read_calendar",
+              "args": {
+                "date_from": "2026-12-14",
+                "date_to": "2026-12-31"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "get_previous_state",
+          "status": "success",
+          "text": "{\"processed_sheets\": [{\"hash\": \"c588013579e5edaa\", \"file\": \"data/sheets/A_2026-12-14_english.json\", \"student\": \"학생A\", \"at\": \"2026-12-14T17:00\"}], \"proposals\": [{\"id\": \"P-1\", \"status\": \"scheduled\", \"calendar_events\": [{\"event_id\": \"E-1\", \"title\": \"학생A 영어 복습: 관계대명사 what (그림)\", \"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"status\": \"on_phone\"}], \"hold_reason\": \"\", \"log\": [\"calendar E-1 2026-12-15T19:00\"], \"student\": \"학생A\", \"subject\": \"영어\", \"sheet_file\": \"data/sheets/A_2026-12-14_english.json\", \"concepts\": [\"관계대명사 what\"], \"problem_ids\": [1, 2, 3, 4, 5], \"method\": \"그림\", \"plan_file\": \"out\\\\final_6_preference_change\\\\01_학생A_plan.md\", \"reason\": \"관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.\", \"created_at\": \"2026-12-14T17:00\"}], \"messages_prepared\": [{\"proposal_id\": \"P-1\", \"student\": \"학생A\", \"to_label\": \"학생A 학부모\", \"at\": \"2026-12-14T17:00\", \"sent\": false}], \"regrades\": [], \"exam_overrides\": {}, \"recent_decisions\": [{\"at\": \"2026-12-14T17:00\", \"student\": \"학생A\", \"action\": \"propose\", \"reason\": \"관계대명사 what 개념 오해 2건(4,5번)은 새 약점. 현재완료 2번은 해결된 개념의 표기 실수라 수업 제외. 그림 방식(선호 1순위, 미시도)으로 12/15 복습 제안.\", \"proposal_id\": \"P-1\"}], \"assistant_panels\": [], \"assistant_stats\": {}}"
+        },
+        {
+          "role": "tool",
+          "name": "read_calendar",
+          "status": "success",
+          "text": "{\"source\": \"data/calendar.json (가상 데이터)\", \"owner_busy\": [{\"start\": \"2026-12-16T18:00\", \"end\": \"2026-12-16T21:00\", \"title\": \"학부모 설명회 (가상)\"}, {\"start\": \"2026-12-17T18:30\", \"end\": \"2026-12-17T21:00\", \"title\": \"강사 회의 (가상)\"}, {\"start\": \"2026-12-18T17:00\", \"end\": \"2026-12-18T22:00\", \"title\": \"기말 직전 특강 (가상)\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T21:00\", \"title\": \"정규 수업 (가상)\"}], \"session_slots\": [{\"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-16T19:00\", \"end\": \"2026-12-16T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-17T19:00\", \"end\": \"2026-12-17T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-18T18:00\", \"end\": \"2026-12-18T19:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-19T10:00\", \"end\": \"2026-12-19T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-21T19:00\", \"end\": \"2026-12-21T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-22T19:00\", \"end\": \"2026-12-22T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-23T19:00\", \"end\": \"2026-12-23T20:00\", \"room\": \"자습실 1\"}, {\"start\": \"2026-12-26T10:00\", \"end\": \"2026-12-26T11:00\", \"room\": \"자습실 1\"}], \"codi_sessions\": [{\"event_id\": \"E-1\", \"title\": \"학생A 영어 복습: 관계대명사 what (그림)\", \"start\": \"2026-12-15T19:00\", \"end\": \"2026-12-15T20:00\", \"status\": \"on_phone\", \"proposal_id\": \"P-1\", \"student\": \"학생A\"}], \"exams\": [{\"subject\": \"영어\", \"date\": \"2026-12-28\", \"label\": \"기말고사 영어 (가상 학교)\"}, {\"subject\": \"수학\", \"date\": \"2026-12-23\", \"label\": \"기말고사 수학 (가상 학교)\"}]}"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "glob",
+              "args": {
+                "pattern": "data/**/*.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "glob",
+          "status": "success",
+          "text": "No files found"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "ls",
+              "args": {
+                "path": "/"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "ls",
+          "status": "success",
+          "text": "No files found"
+        },
+        {
+          "role": "assistant",
+          "text": "",
+          "tool_calls": [
+            {
+              "name": "record_decision",
+              "args": {
+                "student": "학생A",
+                "action": "no_action",
+                "reason": "정기 점검: 새 채점지·정정·시험일 변경·보류 없음. 학생A P-1(12/15 19:00, 그림 방식)은 유효하며 영어 시험(12/28) 전이다. 학부모 문자도 이미 준비돼 있다."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "name": "record_decision",
+          "status": "success",
+          "text": "{\"recorded\": true}"
+        },
+        {
+          "role": "assistant",
+          "text": "개입 없음: 새 채점지, 채점 정정, 시험일 변경, 보류된 제안이 모두 없습니다. 학생A의 P-1(12/15 19:00, 그림 방식)은 영어 시험(12/28) 전이라 그대로 유효하고, 학부모 문자도 이미 준비돼 있습니다. 판단은 no_action으로 기록했습니다."
+        }
+      ]
+    }
+  ]
+}
