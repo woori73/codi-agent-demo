@@ -3,7 +3,7 @@ import json
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from codi_demo.approval import ApprovalDecision, AutoApprover, AutoRejecter, InteractiveApprover
+from codi_demo.approval import ApprovalDecision, AutoApprover, AutoRejecter, InteractiveApprover, normalize_answer
 from codi_demo.fake_model import ScriptedDemoChatModel, judge, next_step
 from codi_demo.phone import FakePhoneDriver
 from codi_demo.tools import DemoContext, build_tools, parse_local_datetime
@@ -169,7 +169,7 @@ def test_auto_approvers():
 
 def test_interactive_approver_yes_and_no_with_required_reason():
     # given scripted keyboard input: approve, then reject with an empty reason first
-    answers = iter(["y", "", "n", "", "학부모 통화 후 결정"])
+    answers = iter(["y", "n", "", "학부모 통화 후 결정"])
     shown = []
     approver = InteractiveApprover(input_fn=lambda q: next(answers), print_fn=lambda *a: shown.append(a))
     # when
@@ -179,3 +179,36 @@ def test_interactive_approver_yes_and_no_with_required_reason():
     assert first.approved is True
     assert second == ApprovalDecision(False, "학부모 통화 후 결정")
     assert any("add_calendar_event" in str(s) for s in shown)
+
+
+def test_normalize_answer_strips_invisible_characters():
+    # given answers carrying a BOM, zero-width space and CR from piped input
+    raw = ["\ufeffy", "y\u200b", " Y\r", "\ufeff네"]
+    # when
+    result = [normalize_answer(r) for r in raw]
+    # then all read as a plain yes
+    assert result == ["y", "y", "y", "네"]
+
+
+def test_interactive_approver_accepts_bom_prefixed_yes_without_memo_prompt():
+    # given a piped "y" with an invisible BOM in front
+    questions = []
+    answers = iter(["\ufeffy"])
+    approver = InteractiveApprover(input_fn=lambda q: (questions.append(q), next(answers))[1], print_fn=lambda *a: None)
+    # when
+    decision = approver.decide("add_calendar_event", {"title": "보강"})
+    # then it is approved and only one question was asked
+    assert decision.approved is True
+    assert len(questions) == 1
+
+
+def test_interactive_approver_reasks_on_unclear_answer_instead_of_rejecting():
+    # given an unclear answer first, then yes
+    answers = iter(["?", "y"])
+    shown = []
+    approver = InteractiveApprover(input_fn=lambda q: next(answers), print_fn=lambda *a: shown.append(a))
+    # when
+    decision = approver.decide("prepare_message", {"to_label": "x"})
+    # then it asked again and approved, not rejected
+    assert decision.approved is True
+    assert any("y 또는 n" in str(s) for s in shown)

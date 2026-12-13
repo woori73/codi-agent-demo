@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -18,6 +19,16 @@ class ApprovalDecision:
         if self.approved:
             return {"type": "approve"}
         return {"type": "reject", "message": f"원장 보류. 보류 사유: {self.reason or '사유 미기재'}"}
+
+
+_YES = ("y", "yes", "예", "네", "ㅇ")
+_NO = ("n", "no", "아니오", "아니요", "ㄴ")
+
+
+def normalize_answer(raw: str) -> str:
+    """Drop invisible characters (BOM, zero-width, control) that piped or pasted input can carry."""
+    kept = [ch for ch in raw if unicodedata.category(ch) not in ("Cf", "Cc", "Zs")]
+    return "".join(kept).lower()
 
 
 class Approver(Protocol):
@@ -48,9 +59,13 @@ class InteractiveApprover:
         self.print_fn(json.dumps(args, ensure_ascii=False, indent=2))
         if description:
             self.print_fn(description)
-        answer = self.input_fn("승인할까요? (y/n): ").strip().lower()
-        if answer in ("y", "yes", "예", "네", "ㅇ"):
-            return ApprovalDecision(True, self.input_fn("메모 (선택, Enter 생략): ").strip())
+        while True:
+            answer = normalize_answer(self.input_fn("승인할까요? (y/n): "))
+            if answer in _YES:
+                return ApprovalDecision(True, "")
+            if answer in _NO:
+                break
+            self.print_fn("y 또는 n으로 답해 주세요.")
         reason = ""
         while not reason:
             reason = self.input_fn("보류 사유를 입력하세요: ").strip()
