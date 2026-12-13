@@ -239,3 +239,26 @@ def test_read_screen_returns_visible_text():
     adb = FakeAdb(screens=[EDITOR_DEMO])
     # when / then
     assert driver(adb).read_screen() == ["보강", DEMO, "저장"]
+
+
+def test_wireless_device_matches_marker_by_hardware_serial():
+    # given a phone connected over Wi-Fi (adb serial ip:port) marked by its hardware serial
+    env = {**ENV_EMU, "CODI_DEMO_DEVICE_SERIAL": "R5CX123"}
+    adb = FakeAdb(serial="192.168.0.12:40123", qemu="")
+    adb.props["ro.serialno"] = "R5CX123"
+    d = driver(adb, allow_real_device=True, environ=env, confirm=lambda q: True)
+    # when
+    info = d.ensure_safe_device()
+    # then it is accepted as the registered demo phone
+    assert info["device"] == "192.168.0.12:40123" and info["emulator"] is False
+
+
+def test_wireless_device_with_other_hardware_serial_is_refused():
+    # given a Wi-Fi phone whose hardware serial is not the registered one
+    env = {**ENV_EMU, "CODI_DEMO_DEVICE_SERIAL": "R5CX123"}
+    adb = FakeAdb(serial="192.168.0.12:40123", qemu="")
+    adb.props["ro.serialno"] = "OTHERPHONE"
+    d = driver(adb, allow_real_device=True, environ=env, confirm=lambda q: True)
+    # when / then
+    with pytest.raises(NotAnEmulatorError, match="not marked"):
+        d.ensure_safe_device()

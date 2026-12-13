@@ -185,14 +185,17 @@ class AdbPhoneDriver(PhoneDriver):
                     f"phone with --allow-real-device and {DEVICE_MARKER_ENV}=<serial>."
                 )
             marker = self.environ.get(DEVICE_MARKER_ENV, "").strip()
-            if marker != serial:
+            hw_serial = self._getprop("ro.serialno")
+            # Over Wi-Fi (wireless debugging) the adb serial is ip:port and changes; the
+            # hardware serial (ro.serialno) stays the same, so either may be used as the marker.
+            if not marker or marker not in {serial, hw_serial}:
                 raise NotAnEmulatorError(
                     f"real device {serial} is not marked as the demo test phone: set "
-                    f"{DEVICE_MARKER_ENV}={serial} (currently {marker or 'unset'})."
+                    f"{DEVICE_MARKER_ENV}={hw_serial or serial} (currently {marker or 'unset'})."
                 )
             question = (
-                f"[실기기 확인] 테스트 폰 '{model}' (serial {serial})에서 데모를 실행합니다. "
-                f"초기화된 테스트 전용 폰이 맞습니까? (y/N) "
+                f"[실기기 확인] '{model}' (serial {serial})에서 데모를 실행합니다. "
+                f"데모용으로 등록한 그 폰이 맞습니까? (y/N) "
             )
             if not self.confirm(question):
                 raise NotAnEmulatorError("real-device run not confirmed by the human; nothing was done")
@@ -250,7 +253,9 @@ class AdbPhoneDriver(PhoneDriver):
 
 
 def _console_confirm(question: str) -> bool:
+    from ..approval import normalize_answer
+
     try:
-        return input(question).strip().lower() in ("y", "yes", "예", "네")
+        return normalize_answer(input(question)) in ("y", "yes", "예", "네", "ㅇ")
     except EOFError:
         return False
