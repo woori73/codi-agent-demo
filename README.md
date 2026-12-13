@@ -266,20 +266,42 @@ adb 가 한글을 입력하지 못해 「보내지 못함」으로 표시되고 
 
 ### 심사위원 재현 경로 (키 1개, 휴대폰 없이 — 실제 Claude + 가상 휴대폰)
 
-```bash
-python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"                             # 경로가 긴 폴더에서는 Windows 긴 경로 오류가 날 수 있으니 짧은 폴더에 푸세요
-python -m pytest -q                                 # 모두 통과
-copy .env.example .env                              # Windows — ANTHROPIC_API_KEY 만 채우면 됨
-cp .env.example .env                                # macOS · Linux
+새 폴더에 소스 ZIP을 풀고 시작합니다. 노트북 전용 비서 목록 `data/assistants.local.json`은 들어 있지 않아야 합니다(ZIP에는 없음). Windows는 긴 경로 오류를 피하려고 짧은 경로(예: `C:\codi`)에 푸세요.
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m pytest -q                      # 모두 통과
+copy .env.example .env                   # .env 에 ANTHROPIC_API_KEY 만 채움
 python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-phone --auto-approve
+```
+
+**macOS · Linux (bash)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest -q                      # 모두 통과
+cp .env.example .env                     # .env 에 ANTHROPIC_API_KEY 만 채움
+python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-phone --auto-approve
+```
+
+**개인화 확인** — 같은 이벤트 파일을 기본 설정과 바꾼 설정으로 한 번씩 돌립니다(두 OS 같은 명령).
+
+```bash
+python -m codi_demo watch --events data/events/1_normal.jsonl --fake-phone --auto-approve                                   # 기본 profile.json
+python -m codi_demo watch --events data/events/1_normal.jsonl --fake-phone --auto-approve --profile data/profile_alt.json    # 바꾼 설정
 ```
 
 | 케이스 | 명령에 붙일 것 | 기대 결과 (제출 기록 `runs/examples_real/`) |
 |---|---|---|
 | 4 채점 정정 → 철회 | `--auto-approve` | 1회차 제안·일정 추가 → 정정 후 `withdraw` + 일정 삭제 승인 (`*_regrade4.json`) |
 | 1 기본 | `--auto-approve` | 개념 오해 2건 → 복습 제안·일정(예시 방식, 6문제), 21시 점검은 침묵 |
-| 6 선호 변경 | `--auto-approve --profile data/profile_alt.json` | 같은 채점지인데 그림 방식·5문제 + 학부모 문자 준비(보내지 않음) |
+| 6 선호 변경 (`6_preference_change.jsonl`은 `1_normal.jsonl`과 같은 내용) | `--auto-approve --profile data/profile_alt.json` | 같은 채점지인데 그림 방식·5문제 + 학부모 문자 준비(보내지 않음) |
 | 3 중복 | `--auto-approve` | 같은 채점지 재업로드 → `no_action` (중복 개입 없음) |
 | 8 이미 해결 | `--auto-approve` | 해결된 개념의 계산 실수 → 침묵(메모만 남김, `light_note`) |
 | 5 거절 → 보류 | `--auto-reject "다음 주 수업에서 직접 다룸"` | 일정 추가 거절 → 보류 기록, 21시 점검에서 다시 제안하지 않음 |
