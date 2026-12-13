@@ -1,0 +1,370 @@
+{
+  "case": "2_approve_mixed",
+  "started_at": "2026-12-13T13:34:20+09:00",
+  "finished_at": "2026-12-13T13:34:20+09:00",
+  "input": {
+    "date": "2026-12-16",
+    "data_file": "sample_attendance.json"
+  },
+  "meta": {
+    "model": "scripted-fake-model (NOT an LLM)",
+    "phone_backend": "fake",
+    "approval_mode": "auto-approve",
+    "fault_injection": null,
+    "langsmith_tracing": false,
+    "thread_id": "codi-demo-2_approve_mixed-cef0d496"
+  },
+  "summary": {
+    "decisions": [
+      {
+        "student": "학생C",
+        "makeup_needed": true,
+        "reason": "무단 결석이지만 '단원평가 직전 대비 - 이차함수 실전 문제'을(를) 놓쳐 시험 대비에 영향 - 보강 필요"
+      },
+      {
+        "student": "학생D",
+        "makeup_needed": false,
+        "reason": "이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요"
+      }
+    ],
+    "actions_done": [
+      {
+        "tool": "add_calendar_event",
+        "args": {
+          "title": "보강: 학생C (중3 수학 심화반)",
+          "start": "2026-12-20T10:00",
+          "end": "2026-12-20T11:30",
+          "note": "2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제"
+        },
+        "status": "executed"
+      },
+      {
+        "tool": "prepare_message",
+        "args": {
+          "to_label": "학생C 학부모",
+          "body": "[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다."
+        },
+        "status": "executed"
+      }
+    ],
+    "actions_held": [],
+    "message_sent": false
+  },
+  "final_report": "## 2026-12-16 결석 보강 처리 보고 (스크립트 가짜 모델 실행)\n\n### 한 일\n- 학생C: 캘린더 보강 일정 추가 (화면: 캘린더 / 보강: 학생C (중3 수학 심화반) / 2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제); 학부모 안내 문자 작성 화면까지 준비 - 보내기는 누르지 않음 (화면: 새 메시지 / [데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다. / 보내기)\n\n### 보류한 일\n- 없음\n\n### 보강 불필요 판단\n- 학생D: 이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 원장님이 확인 후 직접 보내 주세요.",
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "tool_call",
+      "tool": "check_absences",
+      "args": {
+        "date": "2026-12-16"
+      },
+      "result": {
+        "date": "2026-12-16",
+        "found": true,
+        "absent": [
+          {
+            "student": "학생C",
+            "grade": "중3",
+            "class": "중3 수학 심화반",
+            "absence_reason": "무단 결석 (연락 없음)",
+            "excused": false,
+            "already_made_up": false,
+            "missed_lesson": "단원평가 직전 대비 - 이차함수 실전 문제",
+            "lesson_matters": true,
+            "note": "",
+            "parent_label": "학생C 학부모",
+            "makeup_slots": [
+              {
+                "start": "2026-12-20T10:00",
+                "end": "2026-12-20T11:30"
+              },
+              {
+                "start": "2026-12-22T18:00",
+                "end": "2026-12-22T19:30"
+              }
+            ]
+          },
+          {
+            "student": "학생D",
+            "grade": "중3",
+            "class": "중3 수학 심화반",
+            "absence_reason": "가족 행사 (사전 연락)",
+            "excused": true,
+            "already_made_up": true,
+            "missed_lesson": "단원평가 직전 대비 - 이차함수 실전 문제",
+            "lesson_matters": true,
+            "note": "12/14 개별 보강으로 같은 내용 이미 수강",
+            "parent_label": "학생D 학부모",
+            "makeup_slots": [
+              {
+                "start": "2026-12-20T10:00",
+                "end": "2026-12-20T11:30"
+              },
+              {
+                "start": "2026-12-22T18:00",
+                "end": "2026-12-22T19:30"
+              }
+            ]
+          }
+        ],
+        "present_count": 1
+      },
+      "ok": true
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "decision",
+      "student": "학생C",
+      "makeup_needed": true,
+      "reason": "무단 결석이지만 '단원평가 직전 대비 - 이차함수 실전 문제'을(를) 놓쳐 시험 대비에 영향 - 보강 필요"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "decision",
+      "student": "학생D",
+      "makeup_needed": false,
+      "reason": "이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "approval",
+      "tool": "add_calendar_event",
+      "args": {
+        "title": "보강: 학생C (중3 수학 심화반)",
+        "start": "2026-12-20T10:00",
+        "end": "2026-12-20T11:30",
+        "note": "2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제"
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "tool_call",
+      "tool": "add_calendar_event",
+      "args": {
+        "title": "보강: 학생C (중3 수학 심화반)",
+        "start": "2026-12-20T10:00",
+        "end": "2026-12-20T11:30",
+        "note": "2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제"
+      },
+      "result": {
+        "saved": true,
+        "calendar": "demo account",
+        "detail": "selected the demo calendar account; Save tapped"
+      },
+      "ok": true
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "tool_call",
+      "tool": "read_phone_screen",
+      "args": {},
+      "result": {
+        "visible_text": [
+          "캘린더",
+          "보강: 학생C (중3 수학 심화반)",
+          "2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제"
+        ],
+        "empty": false,
+        "redacted_items": 2
+      },
+      "ok": true
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "approval",
+      "tool": "prepare_message",
+      "args": {
+        "to_label": "학생C 학부모",
+        "body": "[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다."
+      },
+      "decision": "approved",
+      "reason": "auto-approve (녹화용)"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "tool_call",
+      "tool": "prepare_message",
+      "args": {
+        "to_label": "학생C 학부모",
+        "body": "[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다."
+      },
+      "result": {
+        "composer_opened": true,
+        "sent": false,
+        "to_label": "학생C 학부모",
+        "to_number_fake": "010-0000-0003",
+        "note": "작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 원장님이 직접 합니다."
+      },
+      "ok": true
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-13T13:34:20+09:00",
+      "type": "tool_call",
+      "tool": "read_phone_screen",
+      "args": {},
+      "result": {
+        "visible_text": [
+          "새 메시지",
+          "[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다.",
+          "보내기"
+        ],
+        "empty": false,
+        "redacted_items": 1
+      },
+      "ok": true
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "text": "2026-12-16 출결을 확인하고, 결석생 보강이 필요한지 판단해서 처리해 줘."
+    },
+    {
+      "role": "assistant",
+      "text": "2026-12-16 출결부터 확인하겠습니다.",
+      "tool_calls": [
+        {
+          "name": "check_absences",
+          "args": {
+            "date": "2026-12-16"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "check_absences",
+      "status": "success",
+      "text": "{\"date\": \"2026-12-16\", \"found\": true, \"absent\": [{\"student\": \"학생C\", \"grade\": \"중3\", \"class\": \"중3 수학 심화반\", \"absence_reason\": \"무단 결석 (연락 없음)\", \"excused\": false, \"already_made_up\": false, \"missed_lesson\": \"단원평가 직전 대비 - 이차함수 실전 문제\", \"lesson_matters\": true, \"note\": \"\", \"parent_label\": \"학생C 학부모\", \"makeup_slots\": [{\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:30\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T19:30\"}]}, {\"student\": \"학생D\", \"grade\": \"중3\", \"class\": \"중3 수학 심화반\", \"absence_reason\": \"가족 행사 (사전 연락)\", \"excused\": true, \"already_made_up\": true, \"missed_lesson\": \"단원평가 직전 대비 - 이차함수 실전 문제\", \"lesson_matters\": true, \"note\": \"12/14 개별 보강으로 같은 내용 이미 수강\", \"parent_label\": \"학생D 학부모\", \"makeup_slots\": [{\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:30\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T19:30\"}]}], \"present_count\": 1}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생C 판단: 무단 결석이지만 '단원평가 직전 대비 - 이차함수 실전 문제'을(를) 놓쳐 시험 대비에 영향 - 보강 필요",
+      "tool_calls": [
+        {
+          "name": "record_decision",
+          "args": {
+            "student": "학생C",
+            "makeup_needed": true,
+            "reason": "무단 결석이지만 '단원평가 직전 대비 - 이차함수 실전 문제'을(를) 놓쳐 시험 대비에 영향 - 보강 필요"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "record_decision",
+      "status": "success",
+      "text": "{\"recorded\": true}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생D 판단: 이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요",
+      "tool_calls": [
+        {
+          "name": "record_decision",
+          "args": {
+            "student": "학생D",
+            "makeup_needed": false,
+            "reason": "이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "record_decision",
+      "status": "success",
+      "text": "{\"recorded\": true}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생C 보강 일정을 2026-12-20T10:00에 잡겠습니다. 원장님 승인을 요청합니다.",
+      "tool_calls": [
+        {
+          "name": "add_calendar_event",
+          "args": {
+            "title": "보강: 학생C (중3 수학 심화반)",
+            "start": "2026-12-20T10:00",
+            "end": "2026-12-20T11:30",
+            "note": "2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "add_calendar_event",
+      "status": "success",
+      "text": "{\"saved\": true, \"calendar\": \"demo account\", \"detail\": \"selected the demo calendar account; Save tapped\"}"
+    },
+    {
+      "role": "assistant",
+      "text": "캘린더 저장 결과를 화면에서 확인합니다.",
+      "tool_calls": [
+        {
+          "name": "read_phone_screen",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "read_phone_screen",
+      "status": "success",
+      "text": "{\"visible_text\": [\"캘린더\", \"보강: 학생C (중3 수학 심화반)\", \"2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제\"], \"empty\": false, \"redacted_items\": 2}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생C 학부모께 보낼 안내 문자를 준비합니다 (보내기 직전까지만).",
+      "tool_calls": [
+        {
+          "name": "prepare_message",
+          "args": {
+            "to_label": "학생C 학부모",
+            "body": "[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다."
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "prepare_message",
+      "status": "success",
+      "text": "{\"composer_opened\": true, \"sent\": false, \"to_label\": \"학생C 학부모\", \"to_number_fake\": \"010-0000-0003\", \"note\": \"작성 화면만 열었고 보내기는 누르지 않았습니다. 발송은 원장님이 직접 합니다.\"}"
+    },
+    {
+      "role": "assistant",
+      "text": "문자 작성 화면 결과를 화면에서 확인합니다.",
+      "tool_calls": [
+        {
+          "name": "read_phone_screen",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "read_phone_screen",
+      "status": "success",
+      "text": "{\"visible_text\": [\"새 메시지\", \"[데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다.\", \"보내기\"], \"empty\": false, \"redacted_items\": 1}"
+    },
+    {
+      "role": "assistant",
+      "text": "## 2026-12-16 결석 보강 처리 보고 (스크립트 가짜 모델 실행)\n\n### 한 일\n- 학생C: 캘린더 보강 일정 추가 (화면: 캘린더 / 보강: 학생C (중3 수학 심화반) / 2026-12-16 결석 (무단 결석 (연락 없음)) - 놓친 수업: 단원평가 직전 대비 - 이차함수 실전 문제); 학부모 안내 문자 작성 화면까지 준비 - 보내기는 누르지 않음 (화면: 새 메시지 / [데모 학원] 안녕하세요, 학생C 학부모님. 2026-12-16 결석으로 놓친 '단원평가 직전 대비 - 이차함수 실전 문제' 보강을 2026-12-20 10:00~11:30에 진행하려 합니다. 가능 여부 회신 부탁드립니다. / 보내기)\n\n### 보류한 일\n- 없음\n\n### 보강 불필요 판단\n- 학생D: 이미 보충 완료 (12/14 개별 보강으로 같은 내용 이미 수강) - 추가 보강 불필요\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 원장님이 확인 후 직접 보내 주세요."
+    }
+  ]
+}

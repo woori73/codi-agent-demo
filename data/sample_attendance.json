@@ -1,0 +1,75 @@
+{
+  "_notice": "모든 데이터는 가상입니다. All students, parents and phone numbers below are fictional. 010-0000-000X numbers are placeholders, not real lines.",
+  "academy_label": "데모 학원 (가상)",
+  "timezone": "UTC+09:00",
+  "classes": {
+    "고2 영어 내신반": {
+      "teacher_label": "강사 T1",
+      "makeup_slots": [
+        {"start": "2026-12-20T14:00", "end": "2026-12-20T15:30"},
+        {"start": "2026-12-21T19:00", "end": "2026-12-21T20:30"}
+      ]
+    },
+    "중3 수학 심화반": {
+      "teacher_label": "강사 T2",
+      "makeup_slots": [
+        {"start": "2026-12-20T10:00", "end": "2026-12-20T11:30"},
+        {"start": "2026-12-22T18:00", "end": "2026-12-22T19:30"}
+      ]
+    },
+    "고1 국어 기본반": {
+      "teacher_label": "강사 T3",
+      "makeup_slots": [
+        {"start": "2026-12-23T17:00", "end": "2026-12-23T18:30"}
+      ]
+    }
+  },
+  "students": [
+    {"id": "S01", "name": "학생A", "grade": "고2", "class": "고2 영어 내신반", "parent_label": "학생A 학부모", "parent_phone": "010-0000-0001"},
+    {"id": "S02", "name": "학생B", "grade": "고2", "class": "고2 영어 내신반", "parent_label": "학생B 학부모", "parent_phone": "010-0000-0002"},
+    {"id": "S03", "name": "학생C", "grade": "중3", "class": "중3 수학 심화반", "parent_label": "학생C 학부모", "parent_phone": "010-0000-0003"},
+    {"id": "S04", "name": "학생D", "grade": "중3", "class": "중3 수학 심화반", "parent_label": "학생D 학부모", "parent_phone": "010-0000-0004"},
+    {"id": "S05", "name": "학생E", "grade": "고1", "class": "고1 국어 기본반", "parent_label": "학생E 학부모", "parent_phone": "010-0000-0005"},
+    {"id": "S06", "name": "학생F", "grade": "고2", "class": "고2 영어 내신반", "parent_label": "학생F 학부모", "parent_phone": "010-0000-0006"},
+    {"id": "S07", "name": "학생G", "grade": "고1", "class": "고1 국어 기본반", "parent_label": "학생G 학부모", "parent_phone": "010-0000-0007"},
+    {"id": "S08", "name": "학생H", "grade": "중3", "class": "중3 수학 심화반", "parent_label": "학생H 학부모", "parent_phone": "010-0000-0008"}
+  ],
+  "attendance": {
+    "2026-12-15": [
+      {"student_id": "S01", "status": "absent", "reason": "감기 (학부모 사전 연락)", "excused": true, "already_made_up": false,
+       "missed_lesson": "기말 대비 3회차 - 내신 범위 문법 총정리", "lesson_matters": true},
+      {"student_id": "S02", "status": "present"},
+      {"student_id": "S06", "status": "present"}
+    ],
+    "2026-12-16": [
+      {"student_id": "S03", "status": "absent", "reason": "무단 결석 (연락 없음)", "excused": false, "already_made_up": false,
+       "missed_lesson": "단원평가 직전 대비 - 이차함수 실전 문제", "lesson_matters": true},
+      {"student_id": "S04", "status": "absent", "reason": "가족 행사 (사전 연락)", "excused": true, "already_made_up": true,
+       "missed_lesson": "단원평가 직전 대비 - 이차함수 실전 문제", "lesson_matters": true,
+       "note": "12/14 개별 보강으로 같은 내용 이미 수강"},
+      {"student_id": "S08", "status": "present"}
+    ],
+    "2026-12-17": [
+      {"student_id": "S06", "status": "absent", "reason": "학교 행사", "excused": true, "already_made_up": false,
+       "missed_lesson": "기말 대비 4회차 - 본문 변형 문제", "lesson_matters": true},
+      {"student_id": "S01", "status": "present"},
+      {"student_id": "S02", "status": "present"}
+    ],
+    "2026-12-18": [
+      {"student_id": "S02", "status": "absent", "reason": "병원 진료 (사전 연락)", "excused": true, "already_made_up": false,
+       "missed_lesson": "기말 대비 5회차 - 서술형 대비", "lesson_matters": true},
+      {"student_id": "S05", "status": "absent", "reason": "체험학습 (사전 신청)", "excused": true, "already_made_up": false,
+       "missed_lesson": "자율 복습 시간 (진도 없음)", "lesson_matters": false},
+      {"student_id": "S01", "status": "present"},
+      {"student_id": "S06", "status": "present"}
+    ],
+    "2026-12-19": [
+      {"student_id": "S07", "status": "absent", "reason": "감기 (사전 연락)", "excused": true, "already_made_up": true,
+       "missed_lesson": "문학 작품 정리 2회차", "lesson_matters": true,
+       "note": "12/18 온라인 녹화 강의로 보충 완료"},
+      {"student_id": "S08", "status": "absent", "reason": "학교 시험 기간 조기 귀가", "excused": true, "already_made_up": false,
+       "missed_lesson": "오답 노트 자율 정리 (진도 없음)", "lesson_matters": false},
+      {"student_id": "S03", "status": "present"}
+    ]
+  }
+}

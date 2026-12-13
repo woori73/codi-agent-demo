@@ -1,0 +1,179 @@
+{
+  "case": "5_no_makeup_needed",
+  "started_at": "2026-12-13T13:34:23+09:00",
+  "finished_at": "2026-12-13T13:34:23+09:00",
+  "input": {
+    "date": "2026-12-19",
+    "data_file": "sample_attendance.json"
+  },
+  "meta": {
+    "model": "scripted-fake-model (NOT an LLM)",
+    "phone_backend": "fake",
+    "approval_mode": "auto-approve",
+    "fault_injection": null,
+    "langsmith_tracing": false,
+    "thread_id": "codi-demo-5_no_makeup_needed-f8e390d5"
+  },
+  "summary": {
+    "decisions": [
+      {
+        "student": "학생G",
+        "makeup_needed": false,
+        "reason": "이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요"
+      },
+      {
+        "student": "학생H",
+        "makeup_needed": false,
+        "reason": "놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요"
+      }
+    ],
+    "actions_done": [],
+    "actions_held": [],
+    "message_sent": false
+  },
+  "final_report": "## 2026-12-19 결석 보강 처리 보고 (스크립트 가짜 모델 실행)\n\n### 한 일\n- 없음\n\n### 보류한 일\n- 없음\n\n### 보강 불필요 판단\n- 학생G: 이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요\n- 학생H: 놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 원장님이 확인 후 직접 보내 주세요.",
+  "error": null,
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-13T13:34:23+09:00",
+      "type": "tool_call",
+      "tool": "check_absences",
+      "args": {
+        "date": "2026-12-19"
+      },
+      "result": {
+        "date": "2026-12-19",
+        "found": true,
+        "absent": [
+          {
+            "student": "학생G",
+            "grade": "고1",
+            "class": "고1 국어 기본반",
+            "absence_reason": "감기 (사전 연락)",
+            "excused": true,
+            "already_made_up": true,
+            "missed_lesson": "문학 작품 정리 2회차",
+            "lesson_matters": true,
+            "note": "12/18 온라인 녹화 강의로 보충 완료",
+            "parent_label": "학생G 학부모",
+            "makeup_slots": [
+              {
+                "start": "2026-12-23T17:00",
+                "end": "2026-12-23T18:30"
+              }
+            ]
+          },
+          {
+            "student": "학생H",
+            "grade": "중3",
+            "class": "중3 수학 심화반",
+            "absence_reason": "학교 시험 기간 조기 귀가",
+            "excused": true,
+            "already_made_up": false,
+            "missed_lesson": "오답 노트 자율 정리 (진도 없음)",
+            "lesson_matters": false,
+            "note": "",
+            "parent_label": "학생H 학부모",
+            "makeup_slots": [
+              {
+                "start": "2026-12-20T10:00",
+                "end": "2026-12-20T11:30"
+              },
+              {
+                "start": "2026-12-22T18:00",
+                "end": "2026-12-22T19:30"
+              }
+            ]
+          }
+        ],
+        "present_count": 1
+      },
+      "ok": true
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-13T13:34:23+09:00",
+      "type": "decision",
+      "student": "학생G",
+      "makeup_needed": false,
+      "reason": "이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-13T13:34:23+09:00",
+      "type": "decision",
+      "student": "학생H",
+      "makeup_needed": false,
+      "reason": "놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "text": "2026-12-19 출결을 확인하고, 결석생 보강이 필요한지 판단해서 처리해 줘."
+    },
+    {
+      "role": "assistant",
+      "text": "2026-12-19 출결부터 확인하겠습니다.",
+      "tool_calls": [
+        {
+          "name": "check_absences",
+          "args": {
+            "date": "2026-12-19"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "check_absences",
+      "status": "success",
+      "text": "{\"date\": \"2026-12-19\", \"found\": true, \"absent\": [{\"student\": \"학생G\", \"grade\": \"고1\", \"class\": \"고1 국어 기본반\", \"absence_reason\": \"감기 (사전 연락)\", \"excused\": true, \"already_made_up\": true, \"missed_lesson\": \"문학 작품 정리 2회차\", \"lesson_matters\": true, \"note\": \"12/18 온라인 녹화 강의로 보충 완료\", \"parent_label\": \"학생G 학부모\", \"makeup_slots\": [{\"start\": \"2026-12-23T17:00\", \"end\": \"2026-12-23T18:30\"}]}, {\"student\": \"학생H\", \"grade\": \"중3\", \"class\": \"중3 수학 심화반\", \"absence_reason\": \"학교 시험 기간 조기 귀가\", \"excused\": true, \"already_made_up\": false, \"missed_lesson\": \"오답 노트 자율 정리 (진도 없음)\", \"lesson_matters\": false, \"note\": \"\", \"parent_label\": \"학생H 학부모\", \"makeup_slots\": [{\"start\": \"2026-12-20T10:00\", \"end\": \"2026-12-20T11:30\"}, {\"start\": \"2026-12-22T18:00\", \"end\": \"2026-12-22T19:30\"}]}], \"present_count\": 1}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생G 판단: 이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요",
+      "tool_calls": [
+        {
+          "name": "record_decision",
+          "args": {
+            "student": "학생G",
+            "makeup_needed": false,
+            "reason": "이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "record_decision",
+      "status": "success",
+      "text": "{\"recorded\": true}"
+    },
+    {
+      "role": "assistant",
+      "text": "학생H 판단: 놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요",
+      "tool_calls": [
+        {
+          "name": "record_decision",
+          "args": {
+            "student": "학생H",
+            "makeup_needed": false,
+            "reason": "놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "record_decision",
+      "status": "success",
+      "text": "{\"recorded\": true}"
+    },
+    {
+      "role": "assistant",
+      "text": "## 2026-12-19 결석 보강 처리 보고 (스크립트 가짜 모델 실행)\n\n### 한 일\n- 없음\n\n### 보류한 일\n- 없음\n\n### 보강 불필요 판단\n- 학생G: 이미 보충 완료 (12/18 온라인 녹화 강의로 보충 완료) - 추가 보강 불필요\n- 학생H: 놓친 수업이 '오답 노트 자율 정리 (진도 없음)'로 진도·시험 영향이 없어 보강 불필요\n\n문자는 하나도 발송하지 않았습니다. 준비된 문자는 원장님이 확인 후 직접 보내 주세요."
+    }
+  ]
+}
