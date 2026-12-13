@@ -270,7 +270,8 @@ adb 가 한글을 입력하지 못해 「보내지 못함」으로 표시되고 
 python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"                             # 경로가 긴 폴더에서는 Windows 긴 경로 오류가 날 수 있으니 짧은 폴더에 푸세요
 python -m pytest -q                                 # 모두 통과
-copy .env.example .env                              # ANTHROPIC_API_KEY 만 채우면 됨
+copy .env.example .env                              # Windows — ANTHROPIC_API_KEY 만 채우면 됨
+cp .env.example .env                                # macOS · Linux
 python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-phone --auto-approve
 ```
 
@@ -280,7 +281,7 @@ python -m codi_demo watch --events data/events/4_regrade_withdraw.jsonl --fake-p
 | 1 기본 | `--auto-approve` | 개념 오해 2건 → 복습 제안·일정(예시 방식, 6문제), 21시 점검은 침묵 |
 | 6 선호 변경 | `--auto-approve --profile data/profile_alt.json` | 같은 채점지인데 그림 방식·5문제 + 학부모 문자 준비(보내지 않음) |
 | 3 중복 | `--auto-approve` | 같은 채점지 재업로드 → `no_action` (중복 개입 없음) |
-| 8 이미 해결 | `--auto-approve` | 해결된 개념의 계산 실수 → `light_note` 메모만, 침묵 |
+| 8 이미 해결 | `--auto-approve` | 해결된 개념의 계산 실수 → 침묵(메모만 남김, `light_note`) |
 | 5 거절 → 보류 | `--auto-reject "다음 주 수업에서 직접 다룸"` | 일정 추가 거절 → 보류 기록, 21시 점검에서 다시 제안하지 않음 |
 
 실제 모델이라 문구·시간 선택은 실행마다 조금 다를 수 있지만, 위 행동(개입/침묵/철회/보류)은 같아야 합니다.
