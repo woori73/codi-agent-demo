@@ -43,7 +43,7 @@ TOOL_TITLES = {
     "remove_calendar_event": "캘린더 일정 지우기",
     "prepare_message": "학부모 문자 작성 화면 열기 (보내지 않음)",
     "ask_assistants": "AI 비서들에게 질문 보내기",
-    "decide_opinion": "종합의견 보고 결정하기",
+    "decide_opinion": "종합 의견 보고 결정하기",
 }
 TOOL_ACTIVITY = {
     "get_previous_state": "이전 기록 확인",
@@ -351,7 +351,7 @@ def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
     if a:
         middle.append(_section("AI 비서들의 답 (도착 순서)", _assistants_html(a)))
         if a.get("synthesis"):
-            right.append(_section("종합의견", _synthesis_html(a["synthesis"]), "synthesis"))
+            right.append(_section("종합 의견", _synthesis_html(a["synthesis"]), "synthesis"))
         if a.get("decision"):
             middle.append(_section("선생님 결정", _decision_html(a["decision"], a.get("options") or {},
                                                            {t.get("label") for t in a.get("timed_out") or []})))
