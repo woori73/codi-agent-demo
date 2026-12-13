@@ -261,14 +261,16 @@ def _assistants_html(a: dict[str, Any]) -> str:
         parts.append(f'<ol class="answers">{rows}</ol>')
     else:
         parts.append('<p class="muted">아직 도착한 답이 없습니다.</p>')
-    if a.get("waiting"):
-        parts.append(f'<p class="waiting"><span class="pulse"></span>대기 중: {_e(", ".join(a["waiting"]))}</p>')
-    if a.get("status_line"):
+    timed = {t.get("label") for t in a.get("timed_out") or []}
+    waiting = [w for w in a.get("waiting") or [] if w not in timed]
+    if waiting:
+        parts.append(f'<p class="waiting"><span class="pulse"></span>대기 중: {_e(", ".join(waiting))}</p>')
+    if a.get("status_line") and not timed:
         parts.append(f'<p class="status">{_e(a["status_line"])}</p>')
     for f in a.get("failed") or []:
         parts.append(f'<p class="warn">보내지 못함: {_e(f.get("label"))} — {_e(f.get("error"))}</p>')
     for t in a.get("timed_out") or []:
-        parts.append(f'<p class="warn">시간 초과 (3분): {_e(t.get("label"))}</p>')
+        parts.append(f'<p class="warn">시간 초과 (3분) · 답변 없음: {_e(t.get("label"))}</p>')
     if a.get("virtual_time"):
         parts.append('<p class="muted small">가상 시간 (가짜 실행: 스크립트 답 · 가상 휴대폰)</p>')
     return "".join(parts)
@@ -289,7 +291,7 @@ def _synthesis_html(syn: dict[str, Any]) -> str:
     return "".join(out)
 
 
-def _decision_html(dec: dict[str, Any], options: dict[str, Any]) -> str:
+def _decision_html(dec: dict[str, Any], options: dict[str, Any], timed_out: set[str] = frozenset()) -> str:
     choice = dec.get("choice") or ""
     if choice:
         text = options.get(choice, "두 안 병행" if choice == "mixed" else "")
@@ -298,7 +300,8 @@ def _decision_html(dec: dict[str, Any], options: dict[str, Any]) -> str:
         head = f'<p class="big">모두 거절 — 사유: {_e(dec.get("reason") or "-")}</p>'
     adoption = dec.get("adoption") or {}
     words = {"adopted": "채택", "partial": "부분 반영", "not": "미채택"}
-    chips = "".join(f'<span class="chip {_e(v)}">{_e(k)} · {_e(words.get(v, v))}</span>' for k, v in adoption.items())
+    chips = "".join(f'<span class="chip {_e(v)}">{_e(k)} · {_e("시간 초과 · 답변 없음" if k in timed_out else words.get(v, v))}</span>'
+                    for k, v in adoption.items())
     return head + (f'<div class="chips">{chips}</div>' if chips else "")
 
 
@@ -350,7 +353,8 @@ def render_html(state: dict[str, Any], logo_uri: str = "") -> str:
         if a.get("synthesis"):
             right.append(_section("종합의견", _synthesis_html(a["synthesis"]), "synthesis"))
         if a.get("decision"):
-            middle.append(_section("선생님 결정", _decision_html(a["decision"], a.get("options") or {})))
+            middle.append(_section("선생님 결정", _decision_html(a["decision"], a.get("options") or {},
+                                                           {t.get("label") for t in a.get("timed_out") or []})))
         if a.get("howto_timing"):
             middle.append(_section("빨리 익히기 — 휴대폰 비서 앱 다루기 시간", _timing_html(a["howto_timing"],
                                                                             bool(a.get("virtual_time")))))

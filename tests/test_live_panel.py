@@ -164,3 +164,21 @@ def test_wide_layout_without_assistants_puts_approval_cards_in_the_middle():
     cols = render_html(state).split('<div class="col">')[1:]
     # then
     assert "워크시트" in cols[0] and "캘린더 추가" in cols[1] and "읽기" in cols[2]
+
+
+def test_timed_out_assistant_shows_only_as_no_answer():
+    # given a record where Grok was still waiting, then timed out, and the decision lists it as not adopted
+    state = {"assistants": {"question": "q", "waiting": ["Grok 앱"],
+                            "answers": [{"order": 1, "label": "Claude (API)", "seconds": 3, "text": "B안"}],
+                            "status_line": "[60초] 1/2 도착 · 대기 중: Grok 앱",
+                            "timed_out": [{"label": "Grok 앱"}],
+                            "options": {"B": "그림"},
+                            "decision": {"choice": "B", "adoption": {"Claude (API)": "adopted", "Grok 앱": "not"}}}}
+    # when the page is rendered
+    page = render_html(state)
+    # then Grok appears only as timed out with no answer, never as waiting or not adopted
+    assert "시간 초과 (3분) · 답변 없음: Grok 앱" in page
+    assert "Grok 앱 · 시간 초과 · 답변 없음" in page
+    assert "대기 중: Grok" not in page
+    assert "Grok 앱 · 미채택" not in page
+    assert "Claude (API) · 채택" in page
